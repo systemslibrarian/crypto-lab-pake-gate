@@ -37,7 +37,7 @@ const ID_B = DEMO_ID_B;
 // abstract definition (that lives in the taxonomy matrix below the tabs).
 const DEMONSTRATES: Record<ProtocolId, string> = {
   srp6a:
-    "The augmented case: the server stores only a verifier {salt, v}, never your password. Watch the A / B / u / S exchange end in a mutually-confirmed key — then open “Server breach” to see why a stolen verifier still costs the attacker an offline dictionary attack.",
+    "The augmented case: the simulated server record contains only {salt, v}, never your password. This single-page teaching controller separately retains the password you registered so it can run the client and audit the demo; that browser-side state is not part of the server record. Watch the A / B / u / S exchange end in a mutually-confirmed key — then open “Server breach” to see why a stolen verifier still costs the attacker an offline dictionary attack.",
   jpake:
     "The balanced case: two peers who share the same password each publish g^x with a zero-knowledge proof, then mix the password in — no verifier is stored anywhere. Try “Active tamper” on a Round-1 proof to watch the handshake abort before any key even exists.",
   cpace:
@@ -83,6 +83,9 @@ export class TabView {
   // after a wrong-password run).
   private srpRecord: SrpVerifierRecord | null = null;
   private srpRegisteredPw: string | null = null;
+  // Scripted wrong-password runs must not rewrite the learner's visible input or
+  // registration state. This one-run client credential is deliberately separate.
+  private srpClientPasswordOverride: string | null = null;
 
   // password inputs (values kept live).
   private pwPrimary = "";
@@ -120,7 +123,7 @@ export class TabView {
 
   private registeredPassword(): Password {
     // For SRP the record must exist before a runner can meaningfully step.
-    return makePassword(this.pwPrimary);
+    return makePassword(this.pwPrimary || "hunter2");
   }
 
   private freshRunner(): Runner {
@@ -129,10 +132,10 @@ export class TabView {
     switch (this.protocol) {
       case "srp6a": {
         if (!this.srpRecord) this.srpRegisteredPw = this.pwPrimary || "hunter2";
-        const record = this.srpRecord ?? srpRegister(ID_A, this.registeredPassword() || makePassword("hunter2"));
+        const record = this.srpRecord ?? srpRegister(ID_A, this.registeredPassword());
         this.srpRecord = record;
-        // client uses pwPrimary (may differ from registered for "wrong password").
-        return new SrpRunner(ID_A, makePassword(this.pwPrimary || "hunter2"), record);
+        const clientPassword = this.srpClientPasswordOverride ?? (this.pwPrimary || "hunter2");
+        return new SrpRunner(ID_A, makePassword(clientPassword), record);
       }
       case "jpake":
         return new JPakeRunner(ID_A, ID_B, pwA, pwB);
@@ -145,6 +148,7 @@ export class TabView {
 
   private reset(keepRecord = true): void {
     if (!keepRecord && this.protocol === "srp6a") { this.srpRecord = null; this.srpRegisteredPw = null; }
+    this.srpClientPasswordOverride = null;
     this.cards = [];
     this.aux = "none";
     this.activeLauncher = null;
@@ -159,7 +163,11 @@ export class TabView {
   }
 
   private truePassword(): Password {
-    return makePassword(this.pwPrimary || "hunter2");
+    return makePassword(
+      this.protocol === "srp6a"
+        ? (this.srpRegisteredPw ?? (this.pwPrimary || "hunter2"))
+        : (this.pwPrimary || "hunter2"),
+    );
   }
 
   /** Every credential in play for the run on screen, labeled, for the observer audit. */
@@ -167,7 +175,7 @@ export class TabView {
     if (this.protocol === "srp6a") {
       return [
         { label: "the registered password", password: makePassword(this.srpRegisteredPw ?? (this.pwPrimary || "hunter2")) },
-        { label: "the client-entered password", password: makePassword(this.pwPrimary || "hunter2") },
+        { label: "the client-entered password", password: makePassword(this.srpClientPasswordOverride ?? (this.pwPrimary || "hunter2")) },
       ];
     }
     return [
@@ -247,6 +255,7 @@ export class TabView {
       const reg = button("Register {salt, v}", () => {
         this.srpRegisteredPw = this.pwPrimary || "hunter2";
         this.srpRecord = srpRegister(ID_A, makePassword(this.srpRegisteredPw));
+        this.srpClientPasswordOverride = null;
         this.reset(true);
       }, { class: "btn--secondary", title: "One-time: derive and store the verifier record" });
       fields.append(el("div", { class: "field field--action" }, [reg]));
@@ -303,7 +312,7 @@ export class TabView {
     const stepBtn = button("Step ▸", () => this.doStep(), {
       class: "btn--primary",
       disabled: !this.runner.hasNext(),
-      title: "Advance exactly one protocol message",
+      title: "Advance exactly one protocol operation (a wire message or local computation)",
     });
     this.stepBtn = stepBtn;
     const resetBtn = button("Reset", () => this.reset(true), { class: "btn--ghost" });
@@ -378,6 +387,7 @@ export class TabView {
     this.publisher = null;
     if (this.pulseTimer !== null) window.clearTimeout(this.pulseTimer);
     this.pulseTimer = null;
+    this.srpClientPasswordOverride = null;
     // An untouched idle runner still captured the constructor defaults. Refresh
     // it silently so a first manual step uses the values now visible in the
     // inputs; show the discard notice only when something had actually run.
@@ -415,10 +425,15 @@ export class TabView {
     this.invalidated = false;
     switch (id) {
       case "honest": {
-        const good = (this.pwPrimary || "hunter2").replace(/-WRONG$/, "");
-        this.pwPrimary = good;
-        this.pwSecondary = good;
-        if (this.protocol === "srp6a") { this.srpRegisteredPw = good; this.srpRecord = srpRegister(ID_A, makePassword(good)); }
+        const exact = this.pwPrimary || "hunter2";
+        if (this.protocol === "srp6a") {
+          // Registration and authentication are separate. Reuse the existing
+          // {salt, v} record and submit the exact visible credential.
+          this.srpClientPasswordOverride = null;
+        } else {
+          this.pwPrimary = exact;
+          this.pwSecondary = exact;
+        }
         this.armedTamper = null;
         this.aux = "none";
         this.cards = [];
@@ -427,16 +442,14 @@ export class TabView {
         break;
       }
       case "wrong-password": {
-        // Strip any prior "-WRONG" suffix so repeated clicks stay coherent.
-        const good = (this.pwPrimary || "hunter2").replace(/-WRONG$/, "");
+        const exact = this.pwPrimary || "hunter2";
         if (this.protocol === "srp6a") {
-          // register with the good password, then run the client with a wrong one.
-          this.srpRegisteredPw = good;
-          this.srpRecord = srpRegister(ID_A, makePassword(good));
-          this.pwPrimary = good + "-WRONG";
+          // Keep the registered record and visible credential intact. The
+          // scripted mismatch exists only as this run's client input.
+          this.srpClientPasswordOverride = `${exact} — wrong-password demo`;
         } else {
-          this.pwPrimary = good;
-          this.pwSecondary = good + "-WRONG";
+          this.pwPrimary = exact;
+          this.pwSecondary = `${exact} — wrong-password demo`;
         }
         this.armedTamper = null;
         this.aux = "none";

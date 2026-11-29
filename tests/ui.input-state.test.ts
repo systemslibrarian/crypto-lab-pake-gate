@@ -20,6 +20,20 @@ function runManualSteps(root: HTMLElement): void {
   throw new Error("manual runner did not terminate within 64 steps");
 }
 
+function clickButton(root: HTMLElement, name: string): void {
+  const button = Array.from(root.querySelectorAll<HTMLButtonElement>("button"))
+    .find((candidate) => candidate.textContent === name);
+  expect(button).toBeDefined();
+  button!.click();
+}
+
+function storedSalt(root: HTMLElement): string {
+  const row = Array.from(root.querySelectorAll<HTMLElement>(".srow"))
+    .find((candidate) => candidate.textContent?.includes("stored salt"));
+  expect(row).toBeDefined();
+  return row!.textContent ?? "";
+}
+
 describe("manual runner captures password edits made before the first step", () => {
   beforeEach(() => {
     document.body.replaceChildren();
@@ -40,6 +54,25 @@ describe("manual runner captures password edits made before the first step", () 
     // Different visible passwords must never execute the initial hunter2/hunter2
     // runner and produce a false green confirmation.
     expect(view.root.querySelector(".status__pill--ok")).toBeNull();
+    expect(view.root.querySelector(".status__pill--alarm")).not.toBeNull();
+  });
+
+  it("keeps the registered SRP record and an exact password ending in -WRONG", () => {
+    const view = new TabView("srp6a", { startDeep: true });
+    document.body.append(view.root);
+
+    typeInto(view.root, "#srp6a-pw1", "legitimate-WRONG");
+    clickButton(view.root, "Register {salt, v}");
+    const salt = storedSalt(view.root);
+
+    clickButton(view.root, "Honest run");
+    expect(view.root.querySelector<HTMLInputElement>("#srp6a-pw1")!.value).toBe("legitimate-WRONG");
+    expect(storedSalt(view.root)).toBe(salt);
+    expect(view.root.querySelector(".status__pill--ok")).not.toBeNull();
+
+    clickButton(view.root, "Wrong password");
+    expect(view.root.querySelector<HTMLInputElement>("#srp6a-pw1")!.value).toBe("legitimate-WRONG");
+    expect(storedSalt(view.root)).toBe(salt);
     expect(view.root.querySelector(".status__pill--alarm")).not.toBeNull();
   });
 });

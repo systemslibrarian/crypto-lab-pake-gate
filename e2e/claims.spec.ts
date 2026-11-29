@@ -160,6 +160,27 @@ for (const protocol of PROTOCOLS) {
   });
 }
 
+test('SRP registration preserves an exact -WRONG suffix and verifier lifetime', async ({ page }) => {
+  await page.goto('/');
+  const p = panel(page);
+  const input = p.locator('#srp6a-pw1');
+  await input.fill('legitimate-WRONG');
+  await p.getByRole('button', { name: 'Register {salt, v}', exact: true }).click();
+
+  const saltRow = p.locator('.split__peer').nth(1).locator('.srow').filter({ hasText: 'stored salt' });
+  const registeredSalt = await saltRow.innerText();
+  await p.getByRole('button', { name: 'Honest run', exact: true }).click();
+
+  await expect(p.locator('#srp6a-pw1')).toHaveValue('legitimate-WRONG');
+  await expect(p.locator('.verdict')).toHaveClass(/verdict--ok/);
+  expect(await saltRow.innerText()).toBe(registeredSalt);
+
+  await p.getByRole('button', { name: 'Wrong password', exact: true }).click();
+  await expect(p.locator('#srp6a-pw1')).toHaveValue('legitimate-WRONG');
+  await expect(p.locator('.verdict')).toHaveClass(/verdict--alarm/);
+  expect(await saltRow.innerText()).toBe(registeredSalt);
+});
+
 // ---------------------------------------------------------------- stepping
 
 test('the step counter counts the messages that are actually on the wire', async ({ page }) => {
@@ -321,7 +342,12 @@ for (const protocol of PROTOCOLS) {
     await expect(field).toBeFocused();
     expect(await field.inputValue()).toBe(`${ran}x`);
 
-    // Running again clears the notice and produces a fresh, valid verdict.
+    // Running again clears the notice and produces a fresh verdict. SRP keeps
+    // its registered verifier, so explicitly register the edited credential;
+    // the balanced protocols need no separate registration phase.
+    if (protocol === 'srp6a') {
+      await panel(page).getByRole('button', { name: 'Register {salt, v}', exact: true }).click();
+    }
     await panel(page).getByRole('button', { name: 'Honest run', exact: true }).click();
     await expect(panel(page).locator('.status__expect--stale')).toHaveCount(0);
     await expect(panel(page).locator('.verdict')).toHaveClass(/verdict--ok/);
@@ -432,6 +458,7 @@ test('the SRP breach panel dumps the verifier, and the grind reports what it tes
 
   // A password outside the wordlist must make the same attack honestly miss.
   await panel(page).locator('#srp6a-pw1').fill('a-password-not-in-any-wordlist-42');
+  await panel(page).getByRole('button', { name: 'Register {salt, v}', exact: true }).click();
   await panel(page).getByRole('button', { name: 'Honest run', exact: true }).click();
   await panel(page).getByRole('button', { name: 'Server breach', exact: true }).click();
   await panel(page)

@@ -91,7 +91,11 @@ RFC 3526 group-16 prime, with g=5. P-256 (Dragonfly) and ristretto255 (CPace) co
   every field 2-byte big-endian length-prefixed. Schnorr NIZK (RFC 8235) challenge:
   `OS2IP(SHA-256(lp16(PAD(gen))|lp16(PAD(V))|lp16(PAD(G))|lp16(id)|lp16(ctx))) mod q`.
 - **RFC 8236 publishes NO vectors** and mandates no single group — the entire profile is
-  pinned here.
+  pinned here. The deterministic fixture pins its `x1..x4` values and therefore checks
+  the arithmetic, HKDF and confirmation encoding; it does **not** test the live sampler's
+  distribution. Live ephemeral exponents and Schnorr proof nonces use the uniform
+  384-bit window documented in `src/pake/factories.ts`, not RFC 8236's full subgroup
+  intervals.
 - **Oracle:** independent from-scratch **Python** generator `gen/jpake_kat.py`
   (`hashlib`/`hmac`/bigint, HKDF hand-rolled). Emits `tests/vectors/jpake.kat.json` with
   `g1..g4, A, B, Ka, Kb, K_material, ISK, kc, tagA, tagB` from fixed `x1..x4`. The TS

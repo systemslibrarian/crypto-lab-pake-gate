@@ -61,7 +61,7 @@ export const TAXONOMY: TaxonomyRow[] = [
     constructionFamily: "DH-group",
     standardization: "RFC 8236 (Informational), Schnorr NIZK per RFC 8235; ISO/IEC 11770-4",
     profile:
-      "This panel runs a PAKE-Gate profile: RFC 8236 algebra with a pinned 3072-bit MODP group, password-to-scalar mapping, HKDF and confirmation encoding (validated by local KATs, not published vectors).",
+      "This panel runs a PAKE-Gate profile: RFC 8236 algebra with a pinned 3072-bit MODP group, password-to-scalar mapping, HKDF and confirmation encoding. For browser performance, live ephemeral exponents and Schnorr nonces use a uniform 384-bit window rather than RFC 8236's full subgroup intervals; deterministic local KATs validate the arithmetic, not that live sampling distribution.",
     deployment: "Thread (IoT) commissioning; Pale Moon Sync; Firefox Sync 1.1 (retired 2015)",
     reachFor:
       "a symmetric/balanced setting (two peers, same secret) with no asymmetric verifier database.",
@@ -92,7 +92,7 @@ export const TAXONOMY: TaxonomyRow[] = [
     kind: "balanced",
     serverStored:
       "balanced — both peers hold an identical password representation; a stolen SALTED database still permits impersonation (RFC 7664 §4)",
-    rounds: "1 commit/confirm exchange (after PE derivation)",
+    rounds: "2 exchanges after PE derivation: Commit, then Confirm",
     quantumResistant: false,
     constructionFamily: "DH-group",
     standardization: "RFC 7664 (Informational); IEEE 802.11 SAE builds 802.11 framing on top",
@@ -109,8 +109,8 @@ export const TAXONOMY: TaxonomyRow[] = [
     name: "OPAQUE",
     kind: "augmented (aPAKE)",
     serverStored:
-      "an OPRF-derived envelope; password hidden from the server even during registration",
-    rounds: "2 (OPRF + 3DH stages)",
+      "RegistrationRecord {client_public_key, masking_key, envelope}; the server also needs access to OPRF and server key material",
+    rounds: "registration request / response / record; login KE1 / KE2 / KE3",
     quantumResistant: false,
     constructionFamily: "OPRF",
     standardization: "RFC 9807 (Informational, July 2025)",
@@ -123,7 +123,7 @@ export const TAXONOMY: TaxonomyRow[] = [
       label: "Take the next step → OPAQUE Gate",
     },
     notes:
-      "Secure against PRECOMPUTATION upon server compromise (unpredictable OPRF secret prevents reusable password→mapping tables) and forward-secret via 3DH. NOT immune to a per-user offline dictionary attack after full single-server compromise — RFC 9807 states this is inevitable once the credential file leaks; key stretching raises each guess's cost.",
+      "Stealing a RegistrationRecord alone is not the same as full server compromise. With the record plus the single server's OPRF and server key material, per-user offline guesses remain possible; OPAQUE prevents reusable precomputation when the OPRF secret is unpredictable, and key stretching raises each guess's cost.",
   },
 ];
 
@@ -134,5 +134,5 @@ export const BREACH_ECONOMICS = {
   srpVerifier:
     "Stolen SRP verifier: enables a DIRECT per-user offline password test at the attacker's own pace (recompute v'=g^{H(salt,H(user:pass'))}, compare to v).",
   opaqueServer:
-    "Fully compromised single OPAQUE server: a per-user offline dictionary attack REMAINS possible (RFC 9807); what OPAQUE prevents is reusable PRECOMPUTATION, and key stretching hardens each guess.",
+    "Fully compromised single OPAQUE server — RegistrationRecord plus OPRF/server key material: a per-user offline dictionary attack REMAINS possible; stealing the record alone is a narrower event. OPAQUE prevents reusable PRECOMPUTATION, and key stretching hardens each guess.",
 } as const;
