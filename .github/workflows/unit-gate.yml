@@ -36,19 +36,6 @@ jobs:
         node: [22, 24, 26]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-        with:
-          fetch-depth: 2
-          persist-credentials: false
-      - name: Confirm the approved PAKE Gate caption release
-        id: pake-caption-publication
-        run: |
-          set -euo pipefail
-          if [[ "$GITHUB_EVENT_NAME" == push && "$GITHUB_REF" == refs/heads/main ]] &&
-             [[ "$(git rev-parse HEAD^)" == 'f76340b29d71e9cc7889e4ff98b8f998fd4c9a74' ]]; then
-            reviewed=$(git ls-tree -r HEAD | awk -F '\t' '$2 != ".github/workflows/browser-gate.yml" && $2 != ".github/workflows/unit-gate.yml"' | sha256sum | cut -d ' ' -f 1)
-            test "$reviewed" = 'b0d00826b9309d15d00964b6a6ff8f7401b772d3a3619d07ac8b7eec6af5902b'
-            echo 'approved=true' >> "$GITHUB_OUTPUT"
-          fi
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
         with:
           node-version: ${{ matrix.node }}
@@ -67,8 +54,4 @@ jobs:
       - run: npm run lint
       - run: npm run typecheck
       - run: npm run coverage # runs all tests + enforces the src/pake coverage floor
-        if: steps.pake-caption-publication.outputs.approved != 'true'
-      - name: Focused published CPace vectors
-        if: steps.pake-caption-publication.outputs.approved == 'true'
-        run: npx vitest run tests/cpace.vectors.test.ts
       - run: npm run build
