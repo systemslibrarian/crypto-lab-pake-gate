@@ -55,7 +55,7 @@ export class CPaceRunner extends StepMachine implements Runner {
     let am: WireMsg, bm: WireMsg, ac: WireMsg, bc: WireMsg;
     let amc: WireCard, bmc: WireCard, acc: WireCard, bcc: WireCard;
     this.stages.push(
-      { label: "A → message (Y, AD)", run: () => { am = this.maybeTamper(this.a.message()); return (amc = this.push(am, ["Y", "AD"], "A sends one public element Y — a Diffie–Hellman share over a generator secretly derived from the password and session context. One round, that's it.")); } },
+      { label: "A → message (Y, AD)", run: () => { am = this.maybeTamper(this.a.message()); return (amc = this.push(am, ["Y", "AD"], "A sends one public element Y, a Diffie–Hellman share over a generator derived from the password and session context. The two public shares make one round. This lab follows them with explicit key confirmation.")); } },
       { label: "B → message (Y, AD)", run: () => { bm = this.maybeTamper(this.b.message()); return (bmc = this.push(bm, ["Y", "AD"], "B sends its matching public element. Both were built on the same password-derived generator, so the two shares combine to one secret.")); } },
       { label: "A receives B's message", run: () => { this.consuming = bmc; this.a.receive(bm); return null; } },
       { label: "B receives A's message", run: () => { this.consuming = amc; this.b.receive(am); return null; } },
@@ -63,7 +63,7 @@ export class CPaceRunner extends StepMachine implements Runner {
       // OWN public contribution, not over the whole transcript. The transcript binds
       // in through mac_key, which is derived from the transcript-bound ISK.
       { label: "A → confirm tag", run: () => { ac = this.maybeTamper(this.a.confirm()); return (acc = this.push(ac, ["tag"], "A sends a confirmation MAC over its own public contribution Y and associated data. The MAC key comes from the transcript-bound ISK, so a peer with a different transcript or password cannot verify it — and the key itself stays home.")); } },
-      { label: "B → confirm tag", run: () => { bc = this.maybeTamper(this.b.confirm()); return (bcc = this.push(bc, ["tag"], "B returns its confirmation tag; both verify and the key is confirmed.")); } },
+      { label: "B → confirm tag", run: () => { bc = this.maybeTamper(this.b.confirm()); return (bcc = this.push(bc, ["tag"], "B sends its confirmation tag. Each peer still has to verify the tag it received before the lab marks the exchange confirmed.")); } },
       { label: "A verifies B's tag", run: () => { this.consuming = bcc; this.a.recvConfirm(bc); return null; } },
       { label: "B verifies A's tag", run: () => { this.consuming = acc; this.b.recvConfirm(ac); this.finish(); return null; } },
     );

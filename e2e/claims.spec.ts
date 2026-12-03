@@ -745,6 +745,24 @@ test('the confirmation captions describe the construction the code computes', as
   expect(jpakeText).toMatch(/keyed by a value derived from its shared secret/i);
 });
 
+test('CPace confirmation remains pending until each peer verifies its received tag', async ({ page }) => {
+  await page.goto('/');
+  await goDeeper(page);
+  await page.getByRole('tab', { name: 'CPace', exact: true }).click();
+  const current = panel(page);
+  const step = current.getByRole('button', { name: 'Step ▸' });
+  await step.click();
+  await expect(current.locator('.wcard__caption').first()).toContainText('follows them with explicit key confirmation');
+  for (let i = 0; i < 5; i++) await step.click();
+  await expect(current.locator('.wcard__caption').last()).toContainText('Each peer still has to verify the tag it received');
+  await expect(step).toBeEnabled();
+  await step.click();
+  await expect(step).toBeEnabled();
+  await step.click();
+  await expect(step).toBeDisabled();
+  expect(await statusPill(page)).toMatch(/confirmed/i);
+});
+
 // ---------------------------------------------------------------- gating
 
 test('the other protocols stay gated until "Go deeper" is pressed', async ({ page }) => {

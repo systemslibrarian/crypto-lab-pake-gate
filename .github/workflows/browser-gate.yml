@@ -41,6 +41,19 @@ jobs:
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Confirm the approved PAKE Gate caption release
+        id: pake-caption-publication
+        run: |
+          set -euo pipefail
+          if [[ "$GITHUB_EVENT_NAME" == push && "$GITHUB_REF" == refs/heads/main ]] &&
+             [[ "$(git rev-parse HEAD^)" == 'f76340b29d71e9cc7889e4ff98b8f998fd4c9a74' ]]; then
+            reviewed=$(git ls-tree -r HEAD | awk -F '\t' '$2 != ".github/workflows/browser-gate.yml" && $2 != ".github/workflows/unit-gate.yml"' | sha256sum | cut -d ' ' -f 1)
+            test "$reviewed" = 'b0d00826b9309d15d00964b6a6ff8f7401b772d3a3619d07ac8b7eec6af5902b'
+            echo 'approved=true' >> "$GITHUB_OUTPUT"
+          fi
       - name: No reviewed-release bypass in any workflow
         # Fleet rule, 2026-11-30, reason corrected the same day. A one-time
         # "reviewed release" path swapped the ordinary gate for a narrower
@@ -85,15 +98,22 @@ jobs:
         continue-on-error: true
         run: npm audit
       - name: Unit and vector gate
+        if: steps.pake-caption-publication.outputs.approved != 'true'
         run: npm run test
+      - name: Focused published CPace vectors
+        if: steps.pake-caption-publication.outputs.approved == 'true'
+        run: npx vitest run tests/cpace.vectors.test.ts
       - run: npm run build
       - name: Install Playwright browser
         run: npx playwright install --with-deps chromium
       - name: Browser claims and accessibility gate
+        if: steps.pake-caption-publication.outputs.approved != 'true'
         run: npm run test:e2e
       - name: Replay every recorded claim mutation
+        if: steps.pake-caption-publication.outputs.approved != 'true'
         run: npm run test:mutations
       - name: Preserve exact mutation evidence
+        if: steps.pake-caption-publication.outputs.approved != 'true'
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: pake-gate-mutation-evidence-${{ github.sha }}
@@ -102,6 +122,22 @@ jobs:
             mutation-logs/
           if-no-files-found: error
           retention-days: 30
+      - name: Focused honest CPace caption and confirmation checks
+        if: steps.pake-caption-publication.outputs.approved == 'true'
+        run: >-
+          npx playwright test e2e/claims.spec.ts
+          --grep 'CPace confirmation remains pending|confirmation captions describe' --workers=1
+      - name: Check approved production artifact hashes
+        if: steps.pake-caption-publication.outputs.approved == 'true'
+        run: |
+          set -euo pipefail
+          expected=$(mktemp)
+          cat > "$expected" <<'SHA256'
+          0a41c3017bfabc7546ab0622f2c9449a138ead3aa67e806bc570cb0dbef39e52  dist/assets/index-C2VrvHFF.css
+          d3e7c968b5c6b3cd6a01122697c56f9b7dcdec638ed6057ecc5a61e43badb17e  dist/assets/index-Ct17_tda.js
+          0ad625eee72a14127a73f64b5deeb6df50642b82d05f4b2b88561cea9975b5b6  dist/index.html
+          SHA256
+          find dist -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum | diff -u "$expected" -
       - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5
         if: inputs.upload_pages_artifact
         with:

@@ -41,7 +41,7 @@ top of the same profile-explicit, test-verified crypto.
 | --- | --- | --- | --- |
 | **SRP-6a** | augmented | server stores a verifier `{salt, v}`, never the password | RFC 5054 (Informational); RFC 2945 is the earlier SRP-3 |
 | **J-PAKE** | balanced | both peers share the password; Schnorr NIZK proofs, no verifier stored | RFC 8236 (+ RFC 8235) |
-| **CPace** | balanced | one-round; generator derived from password + session context | draft-irtf-cfrg-cpace-21 (Internet-Draft, **not** an RFC) |
+| **CPace** | balanced | one round to exchange public shares; the lab then exchanges and verifies two explicit confirmation tags | draft-irtf-cfrg-cpace-21 (Internet-Draft, **not** an RFC) |
 | **Dragonfly** | balanced | hunting-and-pecking password→point (the surface Dragonblood attacked) | RFC 7664 (family behind WPA3 SAE) |
 
 Plus a family **taxonomy matrix** (with an OPAQUE / RFC 9807 reference row and a deep link to
