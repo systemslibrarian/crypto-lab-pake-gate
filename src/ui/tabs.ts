@@ -35,7 +35,7 @@ export function mountApp(root: HTMLElement): void {
         el("span", { class: "cl-hero-why-label", text: "WHY IT MATTERS" }),
         el("p", {
           class: "cl-hero-why-text",
-          text: "A PAKE does more than hash and send a password. A passive transcript does not give an eavesdropper a direct offline password test. A server breach is different: a stolen SRP verifier supports per-user offline password guessing, while a balanced PAKE stores no server verifier. Compare that difference below before choosing a design.",
+          text: "A PAKE does more than hash and send a password. A passive transcript does not give an eavesdropper a direct offline password test. A stolen SRP verifier can let someone impersonate the server to that user and test password guesses offline. A balanced PAKE has no separate server verifier. It still depends on protecting the shared password. Compare that difference below before choosing a design.",
         }),
       ]),
     ]),

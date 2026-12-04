@@ -6,7 +6,9 @@ A live, in-browser tour of Password-Authenticated Key Exchange: how two parties 
 shared, low-entropy **password** into a strong shared key **without sending the password
 itself**. A passive transcript gives an observer no direct offline password test; a
 stolen server verifier can still permit per-user offline guesses, depending on the
-PAKE, and a compromised endpoint is a separate case again. Real group
+PAKE. In SRP, it also lets someone impersonate the server to that user while the
+record remains valid. The verifier alone does not let them log in as the client
+to the legitimate server ([RFC 5054 §§3.3–3.4](https://www.rfc-editor.org/rfc/rfc5054.html#section-3.3)). A compromised endpoint is a separate case. Real group
 arithmetic and real hash primitives — SHA-1/256/512, HMAC and HKDF come from
 `@noble/hashes` rather than WebCrypto's async SubtleCrypto (same primitives,
 synchronous, so the engines and KATs stay deterministic); session randomness comes from
@@ -22,7 +24,7 @@ persisted.
 ## What it demonstrates
 
 The one lesson: **a PAKE is not "hash the password and send it."** Each tab runs a real
-handshake one message at a time, showing the two peers' private scratchpads, the **Wire**
+handshake one wire message or local operation at a time, showing the two peers' private scratchpads, the **Wire**
 (literally everything an on-path observer sees), and each side's derived key — which lights
 green only when both sides match **and** confirm.
 

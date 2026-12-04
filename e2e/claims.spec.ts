@@ -1,3 +1,4 @@
+import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Locator, type Page } from '@playwright/test';
 
 /**
@@ -179,6 +180,17 @@ test('SRP registration preserves an exact -WRONG suffix and verifier lifetime', 
   await expect(p.locator('#srp6a-pw1')).toHaveValue('legitimate-WRONG');
   await expect(p.locator('.verdict')).toHaveClass(/verdict--alarm/);
   expect(await saltRow.innerText()).toBe(registeredSalt);
+});
+
+test('SRP record disclosure separates server impersonation from offline guessing', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/');
+  await expect(panel(page)).toContainText('impersonate the SRP server to that user');
+  await expect(panel(page)).toContainText('It also allows offline password guessing.');
+  await expect(panel(page)).toContainText('separately retains the password you registered');
+  const result = await new AxeBuilder({ page }).include('.tabs__panels .tabview')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+  expect(result.violations).toEqual([]);
 });
 
 // ---------------------------------------------------------------- stepping

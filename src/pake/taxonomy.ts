@@ -48,7 +48,7 @@ export const TAXONOMY: TaxonomyRow[] = [
     reachFor:
       "an augmented PAKE with wide deployment history where the server must not hold the password.",
     notes:
-      "Stolen {salt, v} still permits a DIRECT per-user offline dictionary attack (recompute v'=g^{H(salt,H(user:pass'))}, compare to v).",
+      "Exposure of a valid SRP verifier compromises the server role for that user and permits per-user offline guessing. The verifier alone does not let someone authenticate as the client to the legitimate server. See RFC 5054 §§3.3–3.4.",
   },
   {
     id: "jpake",
@@ -132,7 +132,7 @@ export const BREACH_ECONOMICS = {
   balancedTranscript:
     "Passive balanced-PAKE transcript (correctly executed): gives a passive attacker NO direct offline password test — guesses must go online.",
   srpVerifier:
-    "Stolen SRP verifier: enables a DIRECT per-user offline password test at the attacker's own pace (recompute v'=g^{H(salt,H(user:pass'))}, compare to v).",
+    "Stolen SRP verifier: permits per-user offline password guessing and compromises the server role while the record remains valid. This exercise demonstrates only the guessing risk.",
   opaqueServer:
     "Fully compromised single OPAQUE server — RegistrationRecord plus OPRF/server key material: a per-user offline dictionary attack REMAINS possible; stealing the record alone is a narrower event. OPAQUE prevents reusable PRECOMPUTATION, and key stretching hardens each guess.",
 } as const;

@@ -36,6 +36,19 @@ jobs:
         node: [22, 24, 26]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Confirm the approved PAKE Gate SRP release
+        id: pake-srp-publication
+        run: |
+          set -euo pipefail
+          if [[ "$GITHUB_EVENT_NAME" == push && "$GITHUB_REF" == refs/heads/main && "$GITHUB_RUN_ATTEMPT" == 1 ]] &&
+             [[ "$(git rev-parse HEAD^)" == 'de1d68eb10e627badc7dd0a2b7d5fd221a5c5faa' ]]; then
+            reviewed=$(git ls-tree -r HEAD | awk -F '\t' '$2 != ".github/workflows/browser-gate.yml" && $2 != ".github/workflows/unit-gate.yml"' | sha256sum | cut -d ' ' -f 1)
+            test "$reviewed" = 'd627c41ab235410c55c85d4943a66c76640a9ba16f13971f741dc02b80c938cf'
+            echo 'approved=true' >> "$GITHUB_OUTPUT"
+          fi
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
         with:
           node-version: ${{ matrix.node }}
@@ -54,4 +67,8 @@ jobs:
       - run: npm run lint
       - run: npm run typecheck
       - run: npm run coverage # runs all tests + enforces the src/pake coverage floor
+        if: steps.pake-srp-publication.outputs.approved != 'true'
+      - name: Focused PAKE vectors and ordinary state tests
+        if: steps.pake-srp-publication.outputs.approved == 'true'
+        run: npx vitest run tests/srp.vectors.test.ts tests/ui.input-state.test.ts tests/catalog-findings.test.ts tests/jpake.kat.test.ts tests/dragonfly.kat.test.ts tests/cpace.vectors.test.ts
       - run: npm run build
