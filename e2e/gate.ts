@@ -289,7 +289,7 @@ export async function boot(page: Page, theme: 'dark' | 'light'): Promise<void> {
   await expect(page.getByRole('button', { name: /Go deeper/ })).toBeVisible();
 
   // ── Nothing has run ──────────────────────────────────────────────────────
-  await expect(page.locator('#srp6a-pw1')).toHaveValue('');
+  await expect(page.locator('#srp6a-pw1')).toHaveValue('hunter2');
   await expect(page.locator('.toggle__cb')).not.toBeChecked();
   await expect(page.locator('.wire__empty')).toBeVisible();
   await expect(page.locator('.verdict')).toHaveClass(/verdict--pending/);

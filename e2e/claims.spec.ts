@@ -182,6 +182,39 @@ test('SRP registration preserves an exact -WRONG suffix and verifier lifetime', 
   expect(await saltRow.innerText()).toBe(registeredSalt);
 });
 
+test('SRP refuses a cleared password without replacing the registered record', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/');
+  const p = panel(page);
+  const input = p.locator('#srp6a-pw1');
+  const initialPassword = await input.inputValue();
+  await input.fill('hunter2');
+  const run = p.getByRole('button', { name: 'Honest run', exact: true });
+  const register = p.getByRole('button', { name: 'Register {salt, v}', exact: true });
+  const salt = p.locator('.split__peer').nth(1).locator('.srow').filter({ hasText: 'stored salt' });
+  await run.click();
+  await expect(p.locator('.verdict')).toHaveClass(/verdict--ok/);
+  const before = await salt.innerText();
+  await input.fill('');
+  await expect(p.locator('.verdict')).toHaveClass(/verdict--pending/);
+  for (const action of [run, register, p.getByRole('button', { name: 'Step ▸' })]) {
+    await action.click();
+    await expect(p.locator('.wcard')).toHaveCount(0);
+    await expect(input).toBeFocused();
+    await expect(input).toHaveValue('');
+    await expect(p.locator('.status__pill')).toHaveText('Enter a client password before registering or running SRP.');
+    expect(await salt.innerText()).toBe(before);
+  }
+  expect(initialPassword).toBe('hunter2');
+  await input.fill('hunter2');
+  await run.click();
+  await expect(p.locator('.verdict')).toHaveClass(/verdict--ok/);
+  expect(await salt.innerText()).toBe(before);
+  const scan = await new AxeBuilder({ page }).include('.tabs__panels .tabview')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+  expect(scan.violations).toEqual([]);
+});
+
 test('SRP record disclosure separates server impersonation from offline guessing', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/');

@@ -115,6 +115,7 @@ export class TabView {
   constructor(readonly protocol: ProtocolId, opts?: { startDeep?: boolean }) {
     this.root = el("div", { class: "tabview", role: "tabpanel" });
     if (opts?.startDeep) this.depth = "deep";
+    if (protocol === "srp6a") this.pwPrimary = "hunter2";
     this.runner = this.freshRunner();
     this.build();
     this.rerender();
@@ -122,9 +123,10 @@ export class TabView {
 
   // --- runner lifecycle ---
 
-  private registeredPassword(): Password {
-    // For SRP the record must exist before a runner can meaningfully step.
-    return makePassword(this.pwPrimary || "hunter2");
+  private readyForPasswordAction(): boolean {
+    if (this.protocol !== "srp6a" || this.pwPrimary.length > 0) return true;
+    this.root.querySelector<HTMLInputElement>("#srp6a-pw1")?.focus();
+    return false;
   }
 
   private freshRunner(): Runner {
@@ -132,10 +134,10 @@ export class TabView {
     const pwB = makePassword((this.pwSecondary || this.pwPrimary) || "hunter2");
     switch (this.protocol) {
       case "srp6a": {
-        if (!this.srpRecord) this.srpRegisteredPw = this.pwPrimary || "hunter2";
-        const record = this.srpRecord ?? srpRegister(ID_A, this.registeredPassword());
+        if (!this.srpRecord) this.srpRegisteredPw = this.pwPrimary;
+        const record = this.srpRecord ?? srpRegister(ID_A, makePassword(this.pwPrimary));
         this.srpRecord = record;
-        const clientPassword = this.srpClientPasswordOverride ?? (this.pwPrimary || "hunter2");
+        const clientPassword = this.srpClientPasswordOverride ?? this.pwPrimary;
         return new SrpRunner(ID_A, makePassword(clientPassword), record);
       }
       case "jpake":
@@ -166,7 +168,7 @@ export class TabView {
   private truePassword(): Password {
     return makePassword(
       this.protocol === "srp6a"
-        ? (this.srpRegisteredPw ?? (this.pwPrimary || "hunter2"))
+        ? (this.srpRegisteredPw ?? this.pwPrimary)
         : (this.pwPrimary || "hunter2"),
     );
   }
@@ -175,8 +177,8 @@ export class TabView {
   private auditTargets(): { label: string; password: Password }[] {
     if (this.protocol === "srp6a") {
       return [
-        { label: "the registered password", password: makePassword(this.srpRegisteredPw ?? (this.pwPrimary || "hunter2")) },
-        { label: "the client-entered password", password: makePassword(this.srpClientPasswordOverride ?? (this.pwPrimary || "hunter2")) },
+        { label: "the registered password", password: makePassword(this.srpRegisteredPw ?? this.pwPrimary) },
+        { label: "the client-entered password", password: makePassword(this.srpClientPasswordOverride ?? this.pwPrimary) },
       ];
     }
     return [
@@ -254,7 +256,8 @@ export class TabView {
 
     if (this.protocol === "srp6a") {
       const reg = button("Register {salt, v}", () => {
-        this.srpRegisteredPw = this.pwPrimary || "hunter2";
+        if (!this.readyForPasswordAction()) return;
+        this.srpRegisteredPw = this.pwPrimary;
         this.srpRecord = srpRegister(ID_A, makePassword(this.srpRegisteredPw));
         this.srpClientPasswordOverride = null;
         this.reset(true);
@@ -404,7 +407,7 @@ export class TabView {
   }
 
   private doStep(): void {
-    if (!this.runner.hasNext()) return;
+    if (!this.readyForPasswordAction() || !this.runner.hasNext()) return;
     const stepHadFocus = document.activeElement === this.stepBtn;
     this.invalidated = false;
     const { card } = this.runner.step();
@@ -425,6 +428,7 @@ export class TabView {
   }
 
   private runLauncher(id: LauncherId): void {
+    if (!this.readyForPasswordAction()) return;
     this.activeLauncher = id;
     this.invalidated = false;
     switch (id) {
@@ -476,7 +480,7 @@ export class TabView {
       case "breach": {
         this.aux = "breach";
         if (this.protocol === "srp6a" && !this.srpRecord) {
-          this.srpRegisteredPw = this.pwPrimary || "hunter2";
+          this.srpRegisteredPw = this.pwPrimary;
           this.srpRecord = srpRegister(ID_A, makePassword(this.srpRegisteredPw));
         }
         break;
@@ -490,6 +494,7 @@ export class TabView {
   }
 
   private armTamper(op: TamperOp | null): void {
+    if (!this.readyForPasswordAction()) return;
     this.armedTamper = op;
     this.invalidated = false;
     // arming requires a fresh run so the target step is still ahead.
@@ -555,6 +560,9 @@ export class TabView {
     if (st.kind === "confirmed") { cls += " status__pill--ok"; text = "✓ Confirmed — password never left either box."; }
     else if (st.kind === "aborted") { cls += " status__pill--alarm"; text = `⚠ Aborted — ${st.message}`; }
     else if (st.kind === "mismatch") { cls += " status__pill--alarm"; text = `⚠ ${st.message}`; }
+    if (this.protocol === "srp6a" && this.pwPrimary.length === 0) {
+      text = "Enter a client password before registering or running SRP.";
+    }
     this.statusHost.append(el("span", { class: cls, text }));
     if (this.invalidated) {
       this.statusHost.append(
@@ -600,7 +608,7 @@ export class TabView {
         break;
       case "breach":
         if (this.protocol === "srp6a") {
-          const record = this.srpRecord ?? srpRegister(ID_A, makePassword(this.pwPrimary || "hunter2"));
+          const record = this.srpRecord ?? srpRegister(ID_A, makePassword(this.pwPrimary));
           this.auxHost.append(renderSrpBreachPanel(record, this.truePassword(), this.transcript()));
         } else {
           this.auxHost.append(renderBalancedBreachNote(this.protocol));
