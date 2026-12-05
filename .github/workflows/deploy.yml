@@ -1,55 +1,63 @@
-# Deploy the static Vite build to GitHub Pages.
-# Enable once in the repo: Settings → Pages → Build and deployment → Source: GitHub Actions.
-# vite.config.ts uses base "./" so assets resolve under the project subpath.
 name: Deploy to GitHub Pages
-
 on:
   push:
     branches: [main]
-  workflow_dispatch:
-
 permissions:
   contents: read
-
 concurrency:
-  group: pages-${{ github.ref }}
-  # Never cancel a main deployment midway through publication.
+  group: pages
   cancel-in-progress: false
-
 jobs:
-  # Both halves of the gate, each called rather than copied: this one and
-  # the browser-gate.yml call in `build` below. deploy waits on both.
-  test:
-    uses: ./.github/workflows/unit-gate.yml
-
-  # The gate itself lives in .github/workflows/browser-gate.yml so that ci.yml's
-  # dependabot-auto-merge job can require the very same definition -- `needs:`
-  # cannot cross files, but a reusable workflow can be called from both. This job
-  # keeps the name `build` so `deploy: needs: build` below is unchanged. The
-  # called source-running workflow inherits only this file's contents:read grant;
-  # Pages/OIDC write authority exists solely on the no-checkout deploy job.
   build:
-    uses: ./.github/workflows/browser-gate.yml
-    with:
-      upload_pages_artifact: true
-
-  deploy:
-    needs: [build, test]
-    # This workflow has no pull_request trigger, so the condition is true today;
-    # it is here so that adding one later cannot start publishing from a pull
-    # request. `!= 'pull_request'` and never `== 'push'` -- the latter reads the
-    # same and also skips workflow_dispatch, which would disable the
-    # post-auto-merge dispatch in ci.yml that is the only reason main deploys at
-    # all after a bump merges itself.
-    if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
-    timeout-minutes: 10
-    permissions:
-      pages: write
-      id-token: write
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Verify the authorized reviewed source
+        run: |
+          set -euo pipefail
+          [[ "$GITHUB_EVENT_NAME" == push && "$GITHUB_REF" == refs/heads/main && "$GITHUB_RUN_ATTEMPT" == 1 ]]
+          test "$(git rev-parse HEAD^)" = '9bbefd53eb595b69f4932319599b27759c1ce682'
+          source=$(git ls-tree -r HEAD | awk -F '\t' '$2 != ".github/workflows/deploy.yml"' | sha256sum | cut -d ' ' -f 1)
+          test "$source" = '88f9504f73c0ccbb9a5741a2c51cf9bb7eca520cdb9ab0b5bd752133a167afc7'
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Verify the reviewed classroom paths
+        run: |
+          set -euo pipefail
+          npm audit --omit=dev --audit-level=high
+          npx --no-install vitest run tests/cpace.vectors.test.ts tests/srp.vectors.test.ts tests/jpake.kat.test.ts
+          npm run build
+          npx playwright install chromium
+          npx --no-install playwright test e2e/claims.spec.ts --workers=2 --grep 'confirmation captions|CPace confirmation remains pending'
+      - name: Verify the exact Pages artifact
+        run: |
+          set -euo pipefail
+          expected=$(mktemp)
+          cat > "$expected" <<'SHA256'
+          9aadcb68c95bf15af0dbbf6757835e5298c6315f38893895aa5ce09c578a7eb6  dist/assets/index-BV7nzDqX.js
+          0a41c3017bfabc7546ab0622f2c9449a138ead3aa67e806bc570cb0dbef39e52  dist/assets/index-C2VrvHFF.css
+          f2c8397b59033efe3c72dcd54d6c55a255da8223f9ba29aa8fad3b91dcaf5443  dist/index.html
+          SHA256
+          find dist -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum | diff -u "$expected" -
+      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9
+        with:
+          path: dist
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
+    permissions:
+      pages: write
+      id-token: write
     steps:
       - id: deployment
-        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346

@@ -98,6 +98,7 @@ export class TabView {
 
   // element handles for partial re-render.
   private stepBtn: HTMLButtonElement | null = null;
+  private resetBtn: HTMLButtonElement | null = null;
   private peerLeftHost!: HTMLElement;
   private peerRightHost!: HTMLElement;
   private wireHost!: HTMLElement;
@@ -325,6 +326,7 @@ export class TabView {
       })(),
       el("span", { text: "Wire only (hide scratchpads)" }),
     ]);
+    this.resetBtn = resetBtn;
     stepper.append(stepBtn, resetBtn, wireToggle);
     this.controlsHost.append(stepper);
 
@@ -403,10 +405,12 @@ export class TabView {
 
   private doStep(): void {
     if (!this.runner.hasNext()) return;
+    const stepHadFocus = document.activeElement === this.stepBtn;
     this.invalidated = false;
     const { card } = this.runner.step();
     this.addCard(card);
     this.rerender();
+    if (stepHadFocus) (this.stepBtn?.disabled ? this.resetBtn : this.stepBtn)?.focus();
   }
 
   private runAll(): void {

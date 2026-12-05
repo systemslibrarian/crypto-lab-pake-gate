@@ -763,16 +763,21 @@ test('CPace confirmation remains pending until each peer verifies its received t
   await page.getByRole('tab', { name: 'CPace', exact: true }).click();
   const current = panel(page);
   const step = current.getByRole('button', { name: 'Step ▸' });
-  await step.click();
+  await step.press('Enter');
+  await expect(step).toBeFocused();
   await expect(current.locator('.wcard__caption').first()).toContainText('follows them with explicit key confirmation');
-  for (let i = 0; i < 5; i++) await step.click();
+  for (let i = 0; i < 5; i++) await page.keyboard.press('Enter');
   await expect(current.locator('.wcard__caption').last()).toContainText('Each peer still has to verify the tag it received');
   await expect(step).toBeEnabled();
-  await step.click();
+  await page.keyboard.press('Enter');
   await expect(step).toBeEnabled();
-  await step.click();
+  await page.keyboard.press('Enter');
   await expect(step).toBeDisabled();
+  await expect(current.getByRole('button', { name: /Reset/ })).toBeFocused();
   expect(await statusPill(page)).toMatch(/confirmed/i);
+  const { violations } = await new AxeBuilder({ page }).include('.controls__stepper')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+  expect(violations).toEqual([]);
 });
 
 // ---------------------------------------------------------------- gating
