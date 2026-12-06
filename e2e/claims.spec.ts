@@ -808,6 +808,35 @@ test('the confirmation captions describe the construction the code computes', as
   expect(jpakeText).toMatch(/keyed by a value derived from its shared secret/i);
 });
 
+test('J-PAKE sends directional tags before either peer confirms', async ({ page }) => {
+  await page.goto('/');
+  await openTab(page, 'jpake');
+  const current = panel(page);
+  const step = current.getByRole('button', { name: 'Step ▸' });
+  for (let i = 0; i < 12; i++) await step.press('Enter');
+
+  const confirmations = current.locator('.wcard').filter({ hasText: /confirmation tag|A sends a MAC/ });
+  await expect(confirmations).toHaveCount(2);
+  await expect(confirmations.last()).toContainText('Both peers still need to verify the tag they received');
+  const tags = await confirmations.locator('.hexbox__value').allTextContents();
+  expect(tags).toHaveLength(2);
+  expect(tags[0]).not.toBe(tags[1]);
+  await expect(current.locator('.verdict--pending')).toBeVisible();
+  expect(await keyFlags(page)).toEqual(['not confirmed', 'not confirmed']);
+
+  await step.press('Enter');
+  await expect(current.locator('.verdict--pending')).toBeVisible();
+  expect(await keyFlags(page)).toEqual(['✓ confirmed', 'not confirmed']);
+
+  await step.press('Enter');
+  await expect(current.locator('.verdict--ok')).toBeVisible();
+  expect(await keyFlags(page)).toEqual(['✓ confirmed', '✓ confirmed']);
+  await expect(current.getByRole('button', { name: /Reset/ })).toBeFocused();
+  const { violations } = await new AxeBuilder({ page }).include('.controls__stepper')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+  expect(violations).toEqual([]);
+});
+
 test('CPace confirmation remains pending until each peer verifies its received tag', async ({ page }) => {
   await page.goto('/');
   await goDeeper(page);

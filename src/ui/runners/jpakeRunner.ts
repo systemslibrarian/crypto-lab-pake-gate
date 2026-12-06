@@ -68,8 +68,8 @@ export class JPakeRunner extends StepMachine implements Runner {
       // macTag() is HMAC(kc, "KC_1_U" || ids || g1..g4): the MAC is keyed BY a value
       // derived from the shared secret, and computed OVER the round-1 generators —
       // the derived key is not the MAC's input.
-      { label: "A → confirm tag", run: () => { ac = this.maybeTamper(this.a.confirm()); return (acc = this.push(ac, ["tag"], "A sends a MAC over the round-1 generators, keyed by a value derived from its shared secret, so B can check they truly agree — the key itself never crosses.")); } },
-      { label: "B → confirm tag", run: () => { bc = this.maybeTamper(this.b.confirm()); return (bcc = this.push(bc, ["tag"], "B sends its matching confirmation tag. Both verify, and the handshake confirms.")); } },
+      { label: "A → confirm tag", run: () => { ac = this.maybeTamper(this.a.confirm()); return (acc = this.push(ac, ["tag"], "A sends a MAC over both identities and the four Round 1 public elements, with A’s identity and elements first. It is keyed by a value derived from its shared secret.")); } },
+      { label: "B → confirm tag", run: () => { bc = this.maybeTamper(this.b.confirm()); return (bcc = this.push(bc, ["tag"], "B sends its own confirmation tag, ordering B’s identity and Round 1 elements first. Both peers still need to verify the tag they received.")); } },
       { label: "A verifies B's tag", run: () => { this.consuming = bcc; this.a.recvConfirm(bc); return null; } },
       { label: "B verifies A's tag", run: () => { this.consuming = acc; this.b.recvConfirm(ac); this.finish(); return null; } },
     );
