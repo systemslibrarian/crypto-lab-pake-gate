@@ -27,7 +27,8 @@ The one lesson: **a PAKE is not "hash the password and send it."** Each tab runs
 handshake one wire message or local operation at a time. The two private scratchpads show
 participant-local values. The **Wire** shows the message contents available to a passive
 observer in the simulation. It does not capture network traffic or model traffic timing.
-Each side’s derived key lights green only when both sides match and confirm.
+The green verdict reports matching derived key bytes and successful confirmation on both sides.
+Both peers run in the same browser page. Use only a made-up password.
 
 **Built for two audiences at once.** The lab opens in a guided *Start here* view — SRP-6a
 only, plain-language scratchpad rows (“my private nonce”, “my public share”), and just

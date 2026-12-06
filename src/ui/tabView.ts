@@ -223,6 +223,7 @@ export class TabView {
         el("span", { class: badgeClass, text: family }),
         el("span", { class: "explainer__std", text: row.standardization }),
       ]),
+      el("p", { class: "explainer__what", text: "Both peers run in this browser page. The Wire shows simulated protocol messages. Use a made-up password." }),
       row.profile ? el("p", { class: "explainer__profile", text: row.profile }) : undefined,
       el("p", { class: "explainer__what", text: DEMONSTRATES[this.protocol] }),
       el("p", { class: "explainer__try" }, [
@@ -557,7 +558,7 @@ export class TabView {
     const next = this.runner.hasNext() ? `Step ${this.runner.nextIndex() + 1} of ${this.runner.totalSteps()} ready.` : "All steps complete.";
     let cls = "status__pill";
     let text = next;
-    if (st.kind === "confirmed") { cls += " status__pill--ok"; text = "✓ Confirmed — password never left either box."; }
+    if (st.kind === "confirmed") { cls += " status__pill--ok"; text = "✓ Confirmed — both peers verified the shared key."; }
     else if (st.kind === "aborted") { cls += " status__pill--alarm"; text = `⚠ Aborted — ${st.message}`; }
     else if (st.kind === "mismatch") { cls += " status__pill--alarm"; text = `⚠ ${st.message}`; }
     if (this.protocol === "srp6a" && this.pwPrimary.length === 0) {

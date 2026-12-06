@@ -104,9 +104,13 @@ for (const protocol of PROTOCOLS) {
     await panel(page).getByRole('button', { name: 'Honest run', exact: true }).click();
 
     // The headline verdict.
-    expect(await statusPill(page)).toBe('✓ Confirmed — password never left either box.');
+    expect(await statusPill(page)).toBe('✓ Confirmed — both peers verified the shared key.');
     await expect(panel(page).locator('.verdict')).toHaveClass(/verdict--ok/);
-    expect(await verdictText(page)).toBe('Key confirmed — password never left either box.');
+    expect(await verdictText(page)).toBe(
+      'Key confirmed — the derived keys match and both peers verified confirmation.',
+    );
+    await expect(panel(page).getByText('Both peers run in this browser page.', { exact: false }))
+      .toContainText('The Wire shows simulated protocol messages. Use a made-up password.');
 
     // ...and it must be backed by both sides' own derived material.
     const fps = await fingerprints(page);

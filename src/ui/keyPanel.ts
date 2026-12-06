@@ -88,7 +88,7 @@ function renderBadge(
   if (success) {
     return el("div", { class: "verdict verdict--ok", role: "status" }, [
       el("span", { class: "verdict__icon", "aria-hidden": "true", text: "✓" }),
-      el("span", { class: "verdict__text", text: "Key confirmed — password never left either box." }),
+      el("span", { class: "verdict__text", text: "Key confirmed — the derived keys match and both peers verified confirmation." }),
     ]);
   }
   if (status.kind === "aborted") {
