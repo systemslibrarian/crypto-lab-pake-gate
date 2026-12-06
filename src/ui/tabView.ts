@@ -48,8 +48,8 @@ const DEMONSTRATES: Record<ProtocolId, string> = {
 
 const TRY_HINT: Record<ProtocolId, string> = {
   srp6a: "Type a password, click Register, then Honest run — both keys match and confirm (green). Try Wrong password to watch it fail (red).",
-  jpake: "Click Honest run (same password both sides) → keys match and confirm. Type a different Peer B password (Wrong password) to see it fail.",
-  cpace: "Click Honest run → both sides derive the same key and confirm. Change one side’s password (Wrong password) to watch the keys diverge.",
+  jpake: "Click Honest run for matching passwords or Wrong password for a preset mismatch. To test your own pair, type both passwords and use Step.",
+  cpace: "Click Honest run for matching passwords or Wrong password for a preset mismatch. To test your own pair, type both passwords and use Step.",
   dragonfly: "Click Honest run → both peers derive the same key from the shared password. Then open the Dragonblood side-channel panel.",
 };
 

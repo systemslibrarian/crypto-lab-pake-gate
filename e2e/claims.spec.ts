@@ -111,6 +111,10 @@ for (const protocol of PROTOCOLS) {
     );
     await expect(panel(page).getByText('Both peers run in this browser page.', { exact: false }))
       .toContainText('The Wire shows simulated protocol messages. Use a made-up password.');
+    if (protocol === 'srp6a') {
+      await expect(page.locator('.taxonomy').getByRole('row', { name: /SRP-6a/ }))
+        .toContainText('The browser demo keeps the registered password separately.');
+    }
 
     // ...and it must be backed by both sides' own derived material.
     const fps = await fingerprints(page);
@@ -142,7 +146,17 @@ for (const protocol of PROTOCOLS) {
   test(`${protocol}: a wrong password fails closed and says so`, async ({ page }) => {
     await page.goto('/');
     await openTab(page, protocol);
+    if (protocol === 'jpake' || protocol === 'cpace') {
+      await expect(panel(page).locator('.explainer__try')).toContainText(
+        'Wrong password for a preset mismatch. To test your own pair, type both passwords and use Step.',
+      );
+      await panel(page).getByLabel('Peer B password', { exact: true }).fill('my-manual-demo-password');
+    }
     await panel(page).getByRole('button', { name: 'Wrong password', exact: true }).click();
+    if (protocol === 'jpake' || protocol === 'cpace') {
+      await expect(panel(page).getByLabel('Peer B password', { exact: true }))
+        .toHaveValue(/wrong-password demo$/);
+    }
 
     const pill = await statusPill(page);
     expect(pill, 'a wrong password must not read as confirmed').not.toContain('✓ Confirmed');
