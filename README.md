@@ -24,9 +24,10 @@ persisted.
 ## What it demonstrates
 
 The one lesson: **a PAKE is not "hash the password and send it."** Each tab runs a real
-handshake one wire message or local operation at a time, showing the two peers' private scratchpads, the **Wire**
-(literally everything an on-path observer sees), and each side's derived key — which lights
-green only when both sides match **and** confirm.
+handshake one wire message or local operation at a time. The two private scratchpads show
+participant-local values. The **Wire** shows the message contents available to a passive
+observer in the simulation. It does not capture network traffic or model traffic timing.
+Each side’s derived key lights green only when both sides match and confirm.
 
 **Built for two audiences at once.** The lab opens in a guided *Start here* view — SRP-6a
 only, plain-language scratchpad rows (“my private nonce”, “my public share”), and just
@@ -41,7 +42,7 @@ top of the same profile-explicit, test-verified crypto.
 
 | Protocol | Family | What's distinctive | Standard |
 | --- | --- | --- | --- |
-| **SRP-6a** | augmented | server stores a verifier `{salt, v}`, never the password | RFC 5054 (Informational); RFC 2945 is the earlier SRP-3 |
+| **SRP-6a** | augmented | the simulated server record is `{salt, v}`. The shared browser controller retains the registered password separately for the teaching client. | RFC 5054 (Informational); RFC 2945 is the earlier SRP-3 |
 | **J-PAKE** | balanced | both peers share the password; Schnorr NIZK proofs, no verifier stored | RFC 8236 (+ RFC 8235) |
 | **CPace** | balanced | one round to exchange public shares; the lab then exchanges and verifies two explicit confirmation tags | draft-irtf-cfrg-cpace-21 (Internet-Draft, **not** an RFC) |
 | **Dragonfly** | balanced | hunting-and-pecking password→point (the surface Dragonblood attacked) | RFC 7664 (family behind WPA3 SAE) |
