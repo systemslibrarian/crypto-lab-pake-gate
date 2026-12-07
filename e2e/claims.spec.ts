@@ -179,6 +179,29 @@ for (const protocol of PROTOCOLS) {
   });
 }
 
+test('the balanced lesson explains when guided runs replace Peer B’s password', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/');
+  await openTab(page, 'cpace');
+  const p = panel(page);
+  await expect(p.locator('.controls')).toContainText('Step uses the entered pair');
+  await expect(p.locator('.controls')).toContainText('a blank Peer B follows Peer A');
+  await expect(p.locator('.controls')).toContainText('Honest run and Wrong password replace Peer B');
+  const peerA = p.getByRole('textbox', { name: 'Peer A password' });
+  const peerB = p.getByRole('textbox', { name: 'Peer B password' });
+  await peerA.fill('classroom A');
+  await peerB.fill('classroom B');
+  await p.getByRole('button', { name: 'Step ▸' }).click();
+  await expect(peerA).toHaveValue('classroom A');
+  await expect(peerB).toHaveValue('classroom B');
+  await p.getByRole('button', { name: 'Honest run', exact: true }).click();
+  await expect(peerB).toHaveValue('classroom A');
+  await expect(p.locator('.verdict')).toHaveClass(/verdict--ok/);
+  const scan = await new AxeBuilder({ page }).include('.controls')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze();
+  expect(scan.violations).toEqual([]);
+});
+
 test('SRP registration preserves an exact -WRONG suffix and verifier lifetime', async ({ page }) => {
   await page.goto('/');
   const p = panel(page);

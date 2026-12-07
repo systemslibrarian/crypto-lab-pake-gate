@@ -276,6 +276,12 @@ export class TabView {
       fields.append(s.wrap);
     }
     this.controlsHost.append(fields);
+    if (this.protocol !== "srp6a") {
+      this.controlsHost.append(el("p", {
+        class: "controls__pw-note",
+        text: "Step uses the entered pair. A blank Peer A uses hunter2, and a blank Peer B follows Peer A. Honest run and Wrong password replace Peer B’s value with a matching or different classroom value.",
+      }));
+    }
 
     // Launcher buttons. In the guided "simple" view only Honest run + Wrong password
     // are shown; the observer / tamper / breach / Dragonblood launchers are gated

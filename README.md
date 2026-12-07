@@ -27,7 +27,7 @@ The one lesson: **a PAKE is not "hash the password and send it."** Each tab runs
 handshake one wire message or local operation at a time. The two private scratchpads show
 participant-local values. The **Wire** shows the message contents available to a passive
 observer in the simulation. It does not capture network traffic or model traffic timing.
-The green verdict reports matching derived key bytes and successful confirmation on both sides.
+The green verdict reports matching derived key bytes and successful confirmation on both sides. On a balanced tab, Step uses the entered pair, with the defaults shown below the fields. The two guided launchers set Peer B’s value for their chosen example.
 Both peers run in the same browser page. Use only a made-up password.
 
 **Built for two audiences at once.** The lab opens in a guided *Start here* view — SRP-6a
