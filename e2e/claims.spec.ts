@@ -468,6 +468,31 @@ test('regression: an untouched tab steps with the newly typed credentials', asyn
 
 // ---------------------------------------------------------------- observer
 
+test('opening the observer leaves the entered pair and wire unchanged', async ({ page }) => {
+  await page.goto('./');
+  await openTab(page, 'cpace');
+  const p = panel(page);
+  const peerA = p.getByRole('textbox', { name: 'Peer A password' });
+  const peerB = p.getByRole('textbox', { name: 'Peer B password' });
+  await peerA.fill('Library A');
+  await peerB.fill('Library B');
+  const observer = p.getByRole('button', { name: 'On-path observer', exact: true });
+  await observer.click();
+  await expect(peerB).toHaveValue('Library B');
+  await expect(p.locator('.wcard')).toHaveCount(0);
+  const audit = p.locator('.attacker__audit');
+  await expect(audit).toContainText('Transcript audit: not run');
+  await expect(audit).not.toHaveClass(/\bok\b/);
+  await expect(p.locator('.verdict')).toHaveClass(/verdict--pending/);
+  await p.getByRole('button', { name: 'Step ▸' }).press('Enter');
+  await expect(p.locator('.attacker__raw .rawmsg')).toHaveCount(1);
+  await expect(peerA).toHaveValue('Library A');
+  await expect(peerB).toHaveValue('Library B');
+  const scan = await new AxeBuilder({ page }).include('.attacker')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze();
+  expect(scan.violations).toEqual([]);
+});
+
 test('the on-path observer shows the transcript and audits it for the password', async ({
   page,
 }) => {
@@ -486,7 +511,7 @@ test('the on-path observer shows the transcript and audits it for the password',
 
   // The audit is a real scan, and on a correct run it must come back clean.
   await expect(obs.locator('.attacker__audit')).toHaveClass(/\bok\b/);
-  await expect(obs.locator('.attacker__audit')).toContainText('Transcript audit: clean');
+  await expect(obs.locator('.attacker__audit')).toContainText('Transcript audit: no literal match');
   await expect(obs.locator('.attacker__audit')).not.toContainText('HIT');
 
   // And the password itself must not appear anywhere in the raw dump.

@@ -808,10 +808,15 @@ async function drivePanels(
   scanAt: (s: string) => Promise<void>,
   id: string
 ): Promise<void> {
-  // Observer. Its audit banner is `.ok` on a clean transcript; the drive gets
-  // there from whatever run is currently on screen rather than assuming one.
+  // Observe the current transcript without replaying or editing the exchange.
   await launcher(page, 'On-path observer');
   await expect(page.locator('.attacker')).toBeVisible();
+  if ((await page.locator('.wcard').count()) === 0) {
+    await expect(page.locator('.attacker__audit')).toContainText('Transcript audit: not run');
+    await scanAt(`${id} on-path observer, empty transcript`);
+    await launcher(page, 'Honest run');
+    await launcher(page, 'On-path observer');
+  }
   await expect(page.locator('.attacker__raw .rawmsg').first()).toBeVisible();
   await expect(page.locator('.attacker__audit')).toBeVisible();
   await scanAt(`${id} on-path observer, raw transcript bytes`);

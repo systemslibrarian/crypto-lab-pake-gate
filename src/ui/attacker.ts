@@ -73,9 +73,9 @@ export function renderObserverPanel(
   for (const t of targets) {
     if (!unique.some((u) => u.password === t.password)) unique.push(t);
   }
-  const audits = unique.map((t) => ({ target: t, audit: auditTranscript(transcript, t.password) }));
-  const clean = audits.every((a) => a.audit.clean);
-  const hitCount = audits.reduce((n, a) => n + a.audit.hits.length, 0);
+  const scanned = transcriptSize(transcript).fields > 0 && unique.length > 0;
+  const audits = scanned ? unique.map((t) => auditTranscript(transcript, t.password)) : [];
+  const hitCount = audits.reduce((n, audit) => n + audit.hits.length, 0);
   const labels = targets.map((t) => t.label);
   const scope =
     labels.join(" and ") +
@@ -83,15 +83,17 @@ export function renderObserverPanel(
 
   const section = el("section", { class: "attacker", "aria-labelledby": "obs-h" }, [
     el("h2", { id: "obs-h", class: "attacker__title", text: "On-path observer" }),
-    el("p", { class: "attacker__lead", text: "This is exactly what a passive attacker on the wire sees — the raw bytes below, and nothing else." }),
+    el("p", { class: "attacker__lead", text: "These are the wire fields produced so far by the current simulation. Opening this panel leaves the inputs and exchange unchanged." }),
   ]);
 
   section.append(
-    el("div", { class: "attacker__audit " + (clean ? "ok" : "bad") }, [
-      el("strong", { text: clean ? "Transcript audit: clean" : "Transcript audit: HIT" }),
-      el("span", { text: clean
-        ? ` — scanned for ${scope}: no recognized encoding of ${unique.length > 1 ? "either" : "it"} appears in any wire field (compile-time barrier is the real guarantee; this scan is a secondary backstop).`
-        : ` — ${hitCount} hit(s) scanning for ${scope}; investigate.` }),
+    el("div", { class: scanned ? `attacker__audit ${hitCount === 0 ? "ok" : "bad"}` : "attacker__audit" }, [
+      el("strong", { text: !scanned ? "Transcript audit: not run" : hitCount === 0 ? "Transcript audit: no literal match" : "Transcript audit: HIT" }),
+      el("span", { text: !scanned
+        ? " — advance the exchange to capture wire fields for the scan."
+        : hitCount === 0
+          ? ` — scanned for ${scope}: no tested literal encoding appeared in the fields captured so far. This result covers the encodings tested.`
+          : ` — ${hitCount} matching substring(s) while scanning for ${scope}; investigate whether they reflect disclosure.` }),
     ]),
   );
 

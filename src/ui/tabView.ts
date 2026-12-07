@@ -435,6 +435,12 @@ export class TabView {
   }
 
   private runLauncher(id: LauncherId): void {
+    if (id === "observer") {
+      this.activeLauncher = id;
+      this.aux = "observer";
+      this.rerender();
+      return;
+    }
     if (!this.readyForPasswordAction()) return;
     this.activeLauncher = id;
     this.invalidated = false;
@@ -471,11 +477,6 @@ export class TabView {
         this.cards = [];
         this.runner = this.freshRunner();
         this.runAll();
-        break;
-      }
-      case "observer": {
-        if (this.cards.length === 0) { this.runLauncher("honest"); this.activeLauncher = "observer"; }
-        this.aux = "observer";
         break;
       }
       case "tamper": {

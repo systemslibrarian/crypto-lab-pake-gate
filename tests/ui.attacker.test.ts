@@ -40,7 +40,7 @@ describe("observer audit — scans every credential in play and says so", () => 
     const panel = renderObserverPanel("srp6a", [msg({ A: "00aabb" })], targets);
     const audit = panel.querySelector(".attacker__audit")!;
     expect(audit.className).toContain("ok");
-    expect(audit.textContent).toContain("Transcript audit: clean");
+    expect(audit.textContent).toContain("Transcript audit: no literal match");
     expect(audit.textContent).toContain("the registered password");
     expect(audit.textContent).toContain("the client-entered password");
   });
