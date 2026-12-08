@@ -926,6 +926,38 @@ test('CPace confirmation remains pending until each peer verifies its received t
 
 // ---------------------------------------------------------------- gating
 
+test('Dragonfly keeps password-element iteration counts in local scratchpads', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/');
+  await openTab(page, 'dragonfly');
+  const p = panel(page);
+  await p.getByRole('button', { name: 'Honest run', exact: true }).click();
+  await expect(p.locator('.verdict')).toHaveClass(/verdict--ok/);
+
+  const countName = /^PE iterations\./;
+  const publicValues = p.getByRole('group', { name: 'derived public values' });
+  await expect(publicValues.getByRole('note', { name: countName })).toHaveCount(0);
+
+  const scratch = p.getByRole('group', { name: 'private scratchpad' });
+  const notes = scratch.getByRole('note', { name: countName });
+  await expect(notes).toHaveCount(2);
+  const countValues = scratch.locator('.srow').filter({ has: page.getByRole('note', { name: countName }) }).locator('.srow__value');
+  await expect(countValues).toHaveCount(2);
+  for (const count of await countValues.allTextContents()) {
+    expect(Number(count)).toBeGreaterThanOrEqual(40);
+  }
+  const firstNote = notes.first();
+  await firstNote.focus();
+  await expect(firstNote).toBeFocused();
+  await expect(firstNote.getByRole('tooltip')).toContainText('at least 40 iterations');
+  await expect(firstNote).toHaveAccessibleName(/local count is sensitive/);
+  await expect(p.locator('.wcard')).toHaveCount(4);
+  await expect(p.locator('.wcard').filter({ hasText: /PE iterations|hunt-and-peck tries/ })).toHaveCount(0);
+  const scan = await new AxeBuilder({ page }).include('.scratch')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze();
+  expect(scan.violations).toEqual([]);
+});
+
 test('the other protocols stay gated until "Go deeper" is pressed', async ({ page }) => {
   await page.goto('/');
 

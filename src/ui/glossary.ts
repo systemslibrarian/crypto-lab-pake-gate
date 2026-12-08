@@ -45,7 +45,7 @@ export const GLOSSARY: Record<string, GlossaryEntry> = {
   },
   huntpeck: {
     title: "hunting-and-pecking",
-    text: "Dragonfly's loop that hashes the password with a counter until the result lands on a valid curve point. How many tries it takes is what the Dragonblood side-channel measured.",
+    text: "The loop keeps the first valid password-derived curve point and runs at least 40 iterations in this profile. The local count is sensitive because the work depends on the password.",
   },
   isk: {
     title: "session key (ISK)",

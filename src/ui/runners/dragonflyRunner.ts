@@ -80,7 +80,7 @@ export class DragonflyRunner extends StepMachine implements Runner {
   private peerView(p: DragonflyParty, title: string, self: string, peer: string): PeerView {
     const t = p.trace;
     const scratch: ScratchRow[] = [
-      { label: "PE iterations", plain: "hunt-and-peck tries", term: "huntpeck", value: t.peIterations !== undefined ? String(t.peIterations) : "—", secret: false },
+      { label: "PE iterations", plain: "hunt-and-peck tries", term: "huntpeck", value: t.peIterations !== undefined ? String(t.peIterations) : "—", secret: true },
       { label: "scalar (self)", plain: "my public share", term: "scalar", value: t.scalarSelf !== undefined ? bigHex(t.scalarSelf) : "—", secret: false },
       { label: "ss (shared x)", plain: "my raw shared secret", term: "premaster", value: t.ss !== undefined ? bigHex(t.ss) : "—", secret: true },
       { label: "kck (confirm key)", plain: "my confirmation key", term: "confirmtag", value: t.kck ? bytesHex(t.kck) : "—", secret: true },

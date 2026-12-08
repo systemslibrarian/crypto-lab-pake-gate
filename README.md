@@ -48,6 +48,8 @@ top of the same profile-explicit, test-verified crypto.
 | **CPace** | balanced | one round to exchange public shares; the lab then exchanges and verifies two explicit confirmation tags | draft-irtf-cfrg-cpace-21 (Internet-Draft, **not** an RFC) |
 | **Dragonfly** | balanced | hunting-and-pecking password→point (the surface Dragonblood attacked) | RFC 7664 (family behind WPA3 SAE) |
 
+The Dragonfly scratchpads show the local password-element iteration counts. This profile retains the first valid point and runs at least 40 iterations. The counts are sensitive local diagnostics. The simulated wire carries the Commit and Confirm messages. [RFC 7664 §§3.2–3.4](https://www.rfc-editor.org/rfc/rfc7664.html#section-3.2)
+
 Plus a family **taxonomy matrix** (with an [OPAQUE / RFC 9807 §§3–6](https://www.rfc-editor.org/rfc/rfc9807.html#section-3) reference row and a deep link to
 the sibling [OPAQUE Gate](https://systemslibrarian.github.io/crypto-lab-opaque-gate/) lab), a
 curated **tamper** menu, an **offline-grind** simulator contrasting balanced-transcript vs
