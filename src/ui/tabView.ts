@@ -262,7 +262,7 @@ export class TabView {
         this.srpRecord = srpRegister(ID_A, makePassword(this.srpRegisteredPw));
         this.srpClientPasswordOverride = null;
         this.reset(true);
-      }, { class: "btn--secondary", title: "One-time: derive and store the verifier record" });
+      }, { id: `${this.protocol}-register`, class: "btn--secondary", title: "One-time: derive and store the verifier record" });
       fields.append(el("div", { class: "field field--action" }, [reg]));
     } else {
       const s = labeledInput("Peer B password", {
@@ -291,6 +291,7 @@ export class TabView {
     for (const l of launchersFor(this.protocol)) {
       if (this.depth === "simple" && !SIMPLE_LAUNCHERS.has(l.id)) continue;
       const b = button(l.label, () => this.runLauncher(l.id), {
+        id: `${this.protocol}-launcher-${l.id}`,
         class: "btn--launcher" + (this.activeLauncher === l.id ? " is-active" : ""),
         title: l.expect,
       });
@@ -305,6 +306,7 @@ export class TabView {
         el("p", { class: "controls__depth-note", text: "Start here: run the honest handshake, then a wrong password. When it clicks, go deeper." }),
         button("Go deeper ▾", () => { this.depth = "deep"; this.onGoDeeper?.(); this.rerender(); }, {
           class: "btn--secondary",
+          id: `${this.protocol}-depth`,
           title: "Reveal full notation, the observer / tamper / breach panels, and the other protocols",
         }),
       );
@@ -312,6 +314,7 @@ export class TabView {
       deeper.append(
         button("◂ Back to simple view", () => { this.depth = "simple"; this.aux = "none"; this.rerender(); }, {
           class: "btn--ghost",
+          id: `${this.protocol}-depth`,
           title: "Return to the plain-language guided view",
         }),
       );
@@ -326,10 +329,10 @@ export class TabView {
       title: "Advance exactly one protocol operation (a wire message or local computation)",
     });
     this.stepBtn = stepBtn;
-    const resetBtn = button("Reset", () => this.reset(true), { class: "btn--ghost" });
+    const resetBtn = button("Reset", () => this.reset(true), { id: `${this.protocol}-reset`, class: "btn--ghost" });
     const wireToggle = el("label", { class: "toggle" }, [
       (() => {
-        const cb = el("input", { type: "checkbox", class: "toggle__cb", "aria-label": "Wire only — hide both peer scratchpads" }) as HTMLInputElement;
+        const cb = el("input", { type: "checkbox", id: `${this.protocol}-wire-only`, class: "toggle__cb", "aria-label": "Wire only — hide both peer scratchpads" }) as HTMLInputElement;
         cb.checked = this.wireOnly;
         cb.addEventListener("change", () => { this.wireOnly = cb.checked; this.rerender(); });
         return cb;
@@ -538,8 +541,11 @@ export class TabView {
   }
 
   private rerender(): void {
+    const active = document.activeElement;
+    const focusId = active && this.controlsHost.contains(active) ? active.id : "";
     this.renderControls();
     this.renderBody();
+    if (focusId) this.controlsHost.querySelector<HTMLElement>(`#${CSS.escape(focusId)}`)?.focus();
   }
 
   /** Everything except the controls row — safe to run while an input has focus. */

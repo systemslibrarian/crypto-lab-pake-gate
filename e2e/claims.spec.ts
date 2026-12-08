@@ -985,3 +985,33 @@ test('the other protocols stay gated until "Go deeper" is pressed', async ({ pag
   await expect(panel(page).locator('.controls__launchers button')).toHaveCount(2);
   await expect(page.locator('#tab-jpake')).toBeEnabled();
 });
+
+test('keyboard focus survives PAKE registration, a matching run and view changes', async ({ page }) => {
+  await page.setViewportSize({ width: 380, height: 844 });
+  await page.goto('./');
+  const view = panel(page);
+  const password = view.getByRole('textbox', { name: 'Client password' });
+  await password.fill('classroom keyboard');
+  const register = view.getByRole('button', { name: 'Register {salt, v}', exact: true });
+  await register.press('Enter');
+  await expect(register).toBeFocused();
+  const honest = view.getByRole('button', { name: 'Honest run', exact: true });
+  await page.keyboard.press('Tab');
+  await expect(honest).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(honest).toBeFocused();
+  await expect(view.locator('.verdict')).toHaveClass(/verdict--ok/);
+  await view.getByRole('button', { name: /Go deeper/ }).press('Enter');
+  await expect(view.getByRole('button', { name: /Back to simple view/ })).toBeFocused();
+  const wire = view.getByRole('checkbox', { name: /Wire only/ });
+  await wire.press('Space');
+  await expect(wire).toBeFocused();
+  await expect(wire).toBeChecked();
+  const reset = view.getByRole('button', { name: 'Reset', exact: true });
+  await reset.press('Enter');
+  await expect(reset).toBeFocused();
+  await expect(view.locator('.verdict')).toHaveClass(/verdict--pending/);
+  const scan = await new AxeBuilder({ page }).include('.controls')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze();
+  expect(scan.violations).toEqual([]);
+});

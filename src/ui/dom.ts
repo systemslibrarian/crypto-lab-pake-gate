@@ -99,12 +99,13 @@ async function copyText(value: string): Promise<boolean> {
 export function button(
   label: string,
   onClick: () => void,
-  opts?: { class?: string; title?: string; disabled?: boolean },
+  opts?: { id?: string; class?: string; title?: string; disabled?: boolean },
 ): HTMLButtonElement {
   const b = el("button", {
     type: "button",
     class: "btn" + (opts?.class ? " " + opts.class : ""),
     title: opts?.title,
+    id: opts?.id,
     disabled: opts?.disabled,
   }, [label]);
   b.addEventListener("click", onClick);
