@@ -14,10 +14,13 @@ function row(id: string) {
 describe("catalog claim boundaries", () => {
   it("discloses the browser controller's retained SRP teaching state", () => {
     const view = new TabView("srp6a", { startDeep: true });
-    expect(view.root.querySelector(".explainer__what")?.textContent).toContain(
+    const explanation = Array.from(view.root.querySelectorAll(".explainer__what")).map(
+      (paragraph) => paragraph.textContent,
+    ).join(" ");
+    expect(explanation).toContain(
       "single-page teaching controller separately retains the password you registered",
     );
-    expect(view.root.querySelector(".explainer__what")?.textContent).toContain(
+    expect(explanation).toContain(
       "not part of the server record",
     );
   });

@@ -5,7 +5,7 @@
 // extension seam). All standardization claims are per-row so each reads accurately.
 
 export type PakeKind = "balanced" | "augmented" | "augmented (aPAKE)";
-export type ConstructionFamily = "DH-group" | "KEM-EKE" | "OPRF";
+export type ConstructionFamily = "DH-group" | "KEM-EKE" | "OPRF + credential recovery + AKE";
 
 export interface TaxonomyRow {
   readonly id: string;
@@ -112,11 +112,11 @@ export const TAXONOMY: TaxonomyRow[] = [
       "RegistrationRecord {client_public_key, masking_key, envelope}; the server also needs access to OPRF and server key material",
     rounds: "registration request / response / record; login KE1 / KE2 / KE3",
     quantumResistant: false,
-    constructionFamily: "OPRF",
+    constructionFamily: "OPRF + credential recovery + AKE",
     standardization: "RFC 9807 (Informational, July 2025)",
     deployment: "WhatsApp (end-to-end encrypted backups); facebook/opaque-ke reference impl",
     reachFor:
-      "a full asymmetric PAKE that hides the password from the server AND resists precomputation on breach.",
+      "an augmented PAKE that hides the password from the server and resists password precomputation. RFC 9807 instantiates the authenticated key exchange with 3DH.",
     reference: true,
     deepLink: {
       href: "https://systemslibrarian.github.io/crypto-lab-opaque-gate/",

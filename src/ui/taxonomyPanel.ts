@@ -17,7 +17,7 @@ export function renderTaxonomyPanel(): HTMLElement {
     { key: "name", label: "Protocol" },
     { key: "kind", label: "Kind" },
     { key: "serverStored", label: "Server stores" },
-    { key: "rounds", label: "Rounds" },
+    { key: "rounds", label: "Exchange" },
     { key: "quantumResistant", label: "Quantum-resistant" },
     { key: "constructionFamily", label: "Construction" },
     { key: "standardization", label: "Standardization" },
@@ -43,7 +43,7 @@ function renderRow(row: TaxonomyRow, cols: { key: string; label: string }[]): HT
   for (const c of cols) {
     if (c.key === "name") {
       const cell = el("th", { scope: "row", class: "matrix__name" }, [
-        el("span", { class: "matrix__proto", text: row.name }),
+        el("span", { class: "matrix__proto", text: row.reference ? `${row.name} (reference only)` : row.name }),
         row.deepLink
           ? el("a", { class: "matrix__deeplink", href: row.deepLink.href, target: "_blank", rel: "noopener" }, [row.deepLink.label])
           : undefined,

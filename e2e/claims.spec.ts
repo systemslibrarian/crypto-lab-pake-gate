@@ -43,6 +43,22 @@ test.afterEach(async () => {
   expect(errors, 'page must raise no uncaught exceptions or console errors').toEqual([]);
 });
 
+test('the taxonomy labels the OPAQUE reference and names all three components', async ({ page }) => {
+  await page.setViewportSize({ width: 380, height: 844 });
+  await page.goto('./');
+  const matrix = page.getByRole('table');
+  const opaque = matrix.getByRole('row').filter({ hasText: 'OPAQUE (reference only)' });
+  await expect(opaque.getByRole('rowheader')).toContainText('OPAQUE (reference only)');
+  await expect(opaque.getByRole('cell', { name: 'OPRF + credential recovery + AKE', exact: true })).toBeVisible();
+  await expect(opaque).toContainText('RFC 9807 instantiates the authenticated key exchange with 3DH');
+  await expect(opaque).toContainText('client_public_key, masking_key, envelope');
+  await expect(opaque).toContainText('login KE1 / KE2 / KE3');
+  await expect(page.getByRole('tab', { name: /OPAQUE/ })).toHaveCount(0);
+  const scan = await new AxeBuilder({ page }).include('.taxonomy')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze();
+  expect(scan.violations).toEqual([]);
+});
+
 // ---------------------------------------------------------------- helpers
 
 function panel(page: Page): Locator {

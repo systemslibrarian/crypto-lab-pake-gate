@@ -48,12 +48,17 @@ top of the same profile-explicit, test-verified crypto.
 | **CPace** | balanced | one round to exchange public shares; the lab then exchanges and verifies two explicit confirmation tags | draft-irtf-cfrg-cpace-21 (Internet-Draft, **not** an RFC) |
 | **Dragonfly** | balanced | hunting-and-pecking password→point (the surface Dragonblood attacked) | RFC 7664 (family behind WPA3 SAE) |
 
-Plus a family **taxonomy matrix** (with an OPAQUE / RFC 9807 reference row and a deep link to
+Plus a family **taxonomy matrix** (with an [OPAQUE / RFC 9807 §§3–6](https://www.rfc-editor.org/rfc/rfc9807.html#section-3) reference row and a deep link to
 the sibling [OPAQUE Gate](https://systemslibrarian.github.io/crypto-lab-opaque-gate/) lab), a
 curated **tamper** menu, an **offline-grind** simulator contrasting balanced-transcript vs
 stolen-SRP-verifier breach economics, and the **Dragonblood** side-channel comparison — whose
 bars are now **click-to-explain**: pick a candidate to see *why* it took that many
 hunt-and-peck iterations and exactly what the legacy timing difference leaks to an attacker.
+
+The OPAQUE row is a reference. Registration stores a client public key, masking key and
+envelope. Login combines an oblivious pseudorandom function and credential recovery with
+mutual authentication using 3DH in RFC 9807. A leaked registration record exposes fewer
+secrets than a full server compromise.
 
 ## Run it
 
