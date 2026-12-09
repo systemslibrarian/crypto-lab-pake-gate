@@ -61,8 +61,8 @@ export class DragonflyRunner extends StepMachine implements Runner {
       { label: "B receives A's commit", run: () => { this.consuming = acc; this.b.recvCommit(ac); return null; } },
       { label: "A derives key", run: () => { this.a.deriveKey(); return null; } },
       { label: "B derives key", run: () => { this.b.deriveKey(); return null; } },
-      { label: "A → confirm", run: () => { acon = this.maybeTamper(this.a.confirm()); return (aconc = this.push(acon, ["confirm"], "A sends a hash-based confirmation over the shared key so B can check they match — the key never crosses.")); } },
-      { label: "B → confirm", run: () => { bcon = this.maybeTamper(this.b.confirm()); return (bconc = this.push(bcon, ["confirm"], "B returns its confirmation; both verify and the handshake confirms.")); } },
+      { label: "A → confirm", run: () => { acon = this.maybeTamper(this.a.confirm()); return (aconc = this.push(acon, ["confirm"], "A sends a hash of the confirmation key, both commit scalars and elements, and A’s identity. The confirmation key stays private.")); } },
+      { label: "B → confirm", run: () => { bcon = this.maybeTamper(this.b.confirm()); return (bconc = this.push(bcon, ["confirm"], "B sends its confirmation. Each peer still has to verify the received confirmation before the handshake is marked confirmed.")); } },
       { label: "A verifies B's confirm", run: () => { this.consuming = bconc; this.a.recvConfirm(bcon); return null; } },
       { label: "B verifies A's confirm", run: () => { this.consuming = aconc; this.b.recvConfirm(acon); this.finish(); return null; } },
     );

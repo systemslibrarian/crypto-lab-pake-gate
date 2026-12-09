@@ -1015,3 +1015,31 @@ test('keyboard focus survives PAKE registration, a matching run and view changes
     .withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze();
   expect(scan.violations).toEqual([]);
 });
+
+for (const [protocol, sends, pendingChecks] of [
+  ['srp6a', 4, 1],
+  ['dragonfly', 10, 2],
+] as const) {
+  test(`${TAB_LABEL[protocol]} distinguishes sending confirmation from checking it`, async ({ page }) => {
+    await page.goto('/');
+    if (protocol === 'dragonfly') await openTab(page, protocol);
+    const current = panel(page);
+    const step = current.getByRole('button', { name: 'Step ▸' });
+    for (let i = 0; i < sends; i++) await step.press('Enter');
+
+    await expect(current.locator('.wcard__caption').last()).toContainText(
+      protocol === 'srp6a' ? 'The client still has to verify M2' : 'Each peer still has to verify the received confirmation',
+    );
+    await expect(current.locator('.verdict--pending')).toBeVisible();
+    if (protocol === 'dragonfly') expect(await keyFlags(page)).toEqual(['not confirmed', 'not confirmed']);
+    for (let i = 1; i <= pendingChecks; i++) {
+      await step.press('Enter');
+      await expect(current.locator(i === pendingChecks ? '.verdict--ok' : '.verdict--pending')).toBeVisible();
+    }
+    expect(await keyFlags(page)).toEqual(['✓ confirmed', '✓ confirmed']);
+    await expect(current.getByRole('button', { name: 'Reset', exact: true })).toBeFocused();
+    const { violations } = await new AxeBuilder({ page }).include('.controls__stepper')
+      .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+    expect(violations).toEqual([]);
+  });
+}

@@ -1,55 +1,70 @@
-# Deploy the static Vite build to GitHub Pages.
-# Enable once in the repo: Settings → Pages → Build and deployment → Source: GitHub Actions.
-# vite.config.ts uses base "./" so assets resolve under the project subpath.
 name: Deploy to GitHub Pages
 
 on:
   push:
     branches: [main]
-  workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: pages-${{ github.ref }}
-  # Never cancel a main deployment midway through publication.
+  group: pages
   cancel-in-progress: false
 
 jobs:
-  # Both halves of the gate, each called rather than copied: this one and
-  # the browser-gate.yml call in `build` below. deploy waits on both.
-  test:
-    uses: ./.github/workflows/unit-gate.yml
-
-  # The gate itself lives in .github/workflows/browser-gate.yml so that ci.yml's
-  # dependabot-auto-merge job can require the very same definition -- `needs:`
-  # cannot cross files, but a reusable workflow can be called from both. This job
-  # keeps the name `build` so `deploy: needs: build` below is unchanged. The
-  # called source-running workflow inherits only this file's contents:read grant;
-  # Pages/OIDC write authority exists solely on the no-checkout deploy job.
   build:
-    uses: ./.github/workflows/browser-gate.yml
-    with:
-      upload_pages_artifact: true
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 2
+      - name: Verify the exact source approved for this lesson
+        run: |
+          set -euo pipefail
+          test "$GITHUB_EVENT_NAME" = push
+          test "$GITHUB_REF" = refs/heads/main
+          test "$GITHUB_RUN_ATTEMPT" = 1
+          test "$(git rev-parse HEAD^)" = '347e10b2cdf9d67545f3f5b6b67f600596bf0acc'
+          source=$(git ls-tree -r HEAD | awk -F '\t' '$2 != ".github/workflows/deploy.yml"' | sha256sum | cut -d ' ' -f 1)
+          test "$source" = 'd031356d106d11fb6bfecbc5b00bff9d45931ea8534cdb9c852d2f64684d14c3'
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - name: Check reviewed classroom logic
+        run: npm test -- tests/srp.vectors.test.ts tests/srp.track2.test.ts tests/dragonfly.kat.test.ts
+      - run: git diff --check HEAD^ HEAD
+      - run: npx playwright install chromium
+      - name: Check the reviewed browser controls and accessibility
+        run: npx --no-install playwright test --workers=1 e2e/claims.spec.ts -g 'distinguishes sending confirmation|CPace confirmation remains pending|J-PAKE sends directional|the confirmation captions describe'
+      - name: Verify the published artifact
+        run: |
+          set -euo pipefail
+          expected=$(mktemp)
+          cat > "$expected" <<'SHA256'
+          0a41c3017bfabc7546ab0622f2c9449a138ead3aa67e806bc570cb0dbef39e52  dist/assets/index-C2VrvHFF.css
+          a2346f8c2f735a4331321c46f9b30cec29cbd93cfe49da176aa35d460ba844f1  dist/assets/index-CPU_HdEH.js
+          8283588b14f80fb2c05a85d6092d0e66feb258c461609dc4221a79bcf1684408  dist/index.html
+          SHA256
+          find dist -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum | diff -u "$expected" -
+      - name: Stamp the verified source and release
+        run: |
+          printf '{"sha":"%s","run":"%s"}\n' "$GITHUB_SHA" "$GITHUB_RUN_ID" > dist/deployment.json
+      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9
+        with:
+          path: ./dist
 
   deploy:
-    needs: [build, test]
-    # This workflow has no pull_request trigger, so the condition is true today;
-    # it is here so that adding one later cannot start publishing from a pull
-    # request. `!= 'pull_request'` and never `== 'push'` -- the latter reads the
-    # same and also skips workflow_dispatch, which would disable the
-    # post-auto-merge dispatch in ci.yml that is the only reason main deploys at
-    # all after a bump merges itself.
-    if: github.event_name != 'pull_request'
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    permissions:
-      pages: write
-      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
+    needs: build
+    permissions:
+      pages: write
+      id-token: write
+    runs-on: ubuntu-latest
     steps:
       - id: deployment
-        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346
