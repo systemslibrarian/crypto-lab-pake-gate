@@ -56,7 +56,7 @@ export class DragonflyRunner extends StepMachine implements Runner {
       { label: "A derives password element (PE)", run: () => { this.a.derivePE(); return null; } },
       { label: "B derives password element (PE)", run: () => { this.b.derivePE(); return null; } },
       { label: "A → commit (scalar, element)", run: () => { ac = this.maybeTamper(this.a.commit()); return (acc = this.push(ac, ["scalar", "element"], "A commits: it sends a scalar and a curve element built from the password-derived point. Neither reveals the password on its own.")); } },
-      { label: "B → commit (scalar, element)", run: () => { bc = this.maybeTamper(this.b.commit()); return (bcc = this.push(bc, ["scalar", "element"], "B sends its matching commit. Combined with A's, and only if the passwords agree, they reconstruct the same shared point.")); } },
+      { label: "B → commit (scalar, element)", run: () => { bc = this.maybeTamper(this.b.commit()); return (bcc = this.push(bc, ["scalar", "element"], "B sends a commit using its own password element. Matching passwords and peer identities give both peers the same password element. Key confirmation is checked in the next exchange.")); } },
       { label: "A receives B's commit", run: () => { this.consuming = bcc; this.a.recvCommit(bc); return null; } },
       { label: "B receives A's commit", run: () => { this.consuming = acc; this.b.recvCommit(ac); return null; } },
       { label: "A derives key", run: () => { this.a.deriveKey(); return null; } },

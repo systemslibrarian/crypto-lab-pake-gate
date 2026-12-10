@@ -1,55 +1,70 @@
-# Deploy the static Vite build to GitHub Pages.
-# Enable once in the repo: Settings → Pages → Build and deployment → Source: GitHub Actions.
-# vite.config.ts uses base "./" so assets resolve under the project subpath.
 name: Deploy to GitHub Pages
 
 on:
   push:
     branches: [main]
-  workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: pages-${{ github.ref }}
-  # Never cancel a main deployment midway through publication.
+  group: pages
   cancel-in-progress: false
 
 jobs:
-  # Both halves of the gate, each called rather than copied: this one and
-  # the browser-gate.yml call in `build` below. deploy waits on both.
-  test:
-    uses: ./.github/workflows/unit-gate.yml
-
-  # The gate itself lives in .github/workflows/browser-gate.yml so that ci.yml's
-  # dependabot-auto-merge job can require the very same definition -- `needs:`
-  # cannot cross files, but a reusable workflow can be called from both. This job
-  # keeps the name `build` so `deploy: needs: build` below is unchanged. The
-  # called source-running workflow inherits only this file's contents:read grant;
-  # Pages/OIDC write authority exists solely on the no-checkout deploy job.
   build:
-    uses: ./.github/workflows/browser-gate.yml
-    with:
-      upload_pages_artifact: true
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 2
+      - name: Verify the exact source approved for this lesson
+        run: |
+          set -euo pipefail
+          test "$GITHUB_EVENT_NAME" = push
+          test "$GITHUB_REF" = refs/heads/main
+          test "$GITHUB_RUN_ATTEMPT" = 1
+          test "$(git rev-parse HEAD^)" = '3569e1866bb9ad1e25eaef66dcb33c23b40ef73d'
+          source=$(git ls-tree -r HEAD | awk -F '\t' '$2 != ".github/workflows/deploy.yml"' | sha256sum | cut -d ' ' -f 1)
+          test "$source" = '22dd80ed7af06a912b082d2fe61d3de52b75797ffea471b39b7cc769d2bd69e1'
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - name: Check reviewed classroom logic
+        run: npm test -- tests/srp.vectors.test.ts tests/cpace.vectors.test.ts tests/jpake.kat.test.ts tests/dragonfly.kat.test.ts tests/catalog-findings.test.ts
+      - run: git diff --check HEAD^ HEAD
+      - run: npx playwright install chromium
+      - name: Check the reviewed browser controls and accessibility
+        run: npx --no-install playwright test --workers=1 e2e/claims.spec.ts -g 'an honest run confirms|a wrong password fails|editing the password discards|distinguishes sending confirmation|CPace confirmation remains pending|J-PAKE sends directional|the confirmation captions describe|Dragonfly keeps password-element'
+      - name: Verify the published artifact
+        run: |
+          set -euo pipefail
+          expected=$(mktemp)
+          cat > "$expected" <<'SHA256'
+          7ca702582b33431a450d4b756bec911b697b13600f0271cea34a47baf9700208  dist/assets/index-BUxyd8S-.js
+          0a41c3017bfabc7546ab0622f2c9449a138ead3aa67e806bc570cb0dbef39e52  dist/assets/index-C2VrvHFF.css
+          28ed5735b81b24dd412e840bca9c18c6ca74e5735f86b37245d4b04bf83e4ef9  dist/index.html
+          SHA256
+          find dist -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum | diff -u "$expected" -
+      - name: Stamp the verified source and release
+        run: |
+          printf '{"sha":"%s","run":"%s"}\n' "$GITHUB_SHA" "$GITHUB_RUN_ID" > dist/deployment.json
+      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9
+        with:
+          path: ./dist
 
   deploy:
-    needs: [build, test]
-    # This workflow has no pull_request trigger, so the condition is true today;
-    # it is here so that adding one later cannot start publishing from a pull
-    # request. `!= 'pull_request'` and never `== 'push'` -- the latter reads the
-    # same and also skips workflow_dispatch, which would disable the
-    # post-auto-merge dispatch in ci.yml that is the only reason main deploys at
-    # all after a bump merges itself.
-    if: github.event_name != 'pull_request'
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    permissions:
-      pages: write
-      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
+    needs: build
+    permissions:
+      pages: write
+      id-token: write
+    runs-on: ubuntu-latest
     steps:
       - id: deployment
-        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346

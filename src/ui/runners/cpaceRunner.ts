@@ -56,7 +56,7 @@ export class CPaceRunner extends StepMachine implements Runner {
     let amc: WireCard, bmc: WireCard, acc: WireCard, bcc: WireCard;
     this.stages.push(
       { label: "A → message (Y, AD)", run: () => { am = this.maybeTamper(this.a.message()); return (amc = this.push(am, ["Y", "AD"], "A sends one public element Y, a Diffie–Hellman share over a generator derived from the password and session context. The two public shares make one round. This lab follows them with explicit key confirmation.")); } },
-      { label: "B → message (Y, AD)", run: () => { bm = this.maybeTamper(this.b.message()); return (bmc = this.push(bm, ["Y", "AD"], "B sends its matching public element. Both were built on the same password-derived generator, so the two shares combine to one secret.")); } },
+      { label: "B → message (Y, AD)", run: () => { bm = this.maybeTamper(this.b.message()); return (bmc = this.push(bm, ["Y", "AD"], "B sends a public share based on its own password and session context. Matching passwords and context give both peers the same generator. Sending the shares alone leaves agreement unverified.")); } },
       { label: "A receives B's message", run: () => { this.consuming = bmc; this.a.receive(bm); return null; } },
       { label: "B receives A's message", run: () => { this.consuming = amc; this.b.receive(am); return null; } },
       // The tag is HMAC(mac_key, lv_cat(Y_self, AD_self)) — a MAC over this party's

@@ -174,6 +174,17 @@ for (const protocol of PROTOCOLS) {
         .toHaveValue(/wrong-password demo$/);
     }
 
+    const captions = panel(page).locator('.wcard__caption');
+    if (protocol === 'cpace') {
+      await expect(captions.nth(1)).toContainText('B sends a public share based on its own password');
+      await expect(captions.nth(1)).toContainText('Sending the shares alone leaves agreement unverified');
+    } else if (protocol === 'jpake') {
+      await expect(captions.nth(2)).toContainText('A uses its own password');
+      await expect(captions.nth(3)).toContainText('B uses its own password');
+    } else if (protocol === 'dragonfly') {
+      await expect(captions.nth(1)).toContainText('B sends a commit using its own password element');
+    }
+
     const pill = await statusPill(page);
     expect(pill, 'a wrong password must not read as confirmed').not.toContain('✓ Confirmed');
     expect(pill, 'the failure must be flagged, not merely omitted').toMatch(/^⚠ /);
@@ -192,6 +203,9 @@ for (const protocol of PROTOCOLS) {
       expect(fps[0], 'two different passwords must not produce one key').not.toBe(fps[1]);
     }
     await expect(panel(page).locator('.status__expect')).toContainText('red alarm');
+    const scan = await new AxeBuilder({ page }).include('.split__wire')
+      .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+    expect(scan.violations).toEqual([]);
   });
 }
 
