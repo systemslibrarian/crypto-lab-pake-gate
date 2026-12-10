@@ -27,7 +27,7 @@ jobs:
           test "$(git rev-parse HEAD^)" = '3569e1866bb9ad1e25eaef66dcb33c23b40ef73d'
           source=$(git ls-tree -r HEAD | awk -F '\t' '$2 != ".github/workflows/deploy.yml"' | sha256sum | cut -d ' ' -f 1)
           test "$source" = '22dd80ed7af06a912b082d2fe61d3de52b75797ffea471b39b7cc769d2bd69e1'
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
         with:
           node-version: 24
           cache: npm
