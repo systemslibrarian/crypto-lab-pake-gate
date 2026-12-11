@@ -59,6 +59,28 @@ test('the taxonomy labels the OPAQUE reference and names all three components', 
   expect(scan.violations).toEqual([]);
 });
 
+test('the introduction guides a new SRP password through registration', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('./');
+  await expect(page.locator('.intro__how')).toContainText('with a classroom password already registered');
+  await expect(page.locator('.intro__how')).toContainText('Register {salt, v} before pressing Honest run');
+  await expect(page.locator('.intro__how')).toContainText('Other steps are local calculations or checks');
+  await expect(page.getByRole('list', { name: 'how to read the split view' })).toContainText('simulated message fields visible to an observer');
+  const current = panel(page);
+  const password = current.getByLabel('Client password');
+  const run = current.getByRole('button', { name: 'Honest run', exact: true });
+  await password.fill('classroom phrase-WRONG');
+  await run.click();
+  await expect(current.locator('.verdict')).toHaveClass(/verdict--alarm/);
+  await current.getByRole('button', { name: 'Register {salt, v}', exact: true }).press('Enter');
+  await run.press('Enter');
+  await expect(current.locator('.verdict')).toHaveClass(/verdict--ok/);
+  await expect(password).toHaveValue('classroom phrase-WRONG');
+  const scan = await new AxeBuilder({ page }).include('.intro')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+  expect(scan.violations).toEqual([]);
+});
+
 // ---------------------------------------------------------------- helpers
 
 function panel(page: Page): Locator {

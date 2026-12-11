@@ -32,7 +32,7 @@ Both peers run in the same browser page. Use only a made-up password.
 
 **Built for two audiences at once.** The lab opens in a guided *Start here* view — SRP-6a
 only, plain-language scratchpad rows (“my private nonce”, “my public share”), and just
-*Honest run* / *Wrong password* — so a newcomer meets one handshake, not four dense tabs. The SRP form starts with a visible classroom password. Clearing it pauses registration and login until you enter a password.
+*Honest run* / *Wrong password* — so a newcomer meets one handshake, not four dense tabs. The SRP form starts with a registered classroom password. To use a different made-up password, enter it and choose **Register {salt, v}** before **Honest run**. Clearing the field pauses registration and login until you enter a password.
 Each message that crosses **animates lifting out of the sender's box and settling on the
 Wire while the secret rows stay put and pulse their lock**, and carries a one-sentence
 plain-language caption (“sends its public Diffie–Hellman share `g^a` — useless without the
