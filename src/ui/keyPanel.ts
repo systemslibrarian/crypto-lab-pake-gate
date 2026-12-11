@@ -24,6 +24,7 @@ export function renderKeyPanel(
   state: KeyPanelState,
   onToggleReveal: () => void,
 ): void {
+  const revealHasFocus = host.querySelector(".keys__reveal") === document.activeElement;
   clear(host);
 
   const matched = bytesEqual(left.keyBytes, right.keyBytes);
@@ -45,11 +46,12 @@ export function renderKeyPanel(
 
   if (state.reveal) {
     host.append(
-      el("p", { class: "keys__warn", text: "Demo only: production interfaces must never expose session keys. Shown here purely to prove both sides derived the same secret." }),
+      el("p", { class: "keys__warn", text: "Demo only: production interfaces must never expose session keys. Compare the displayed bytes and the separate confirmation verdict." }),
     );
   }
 
   host.append(renderBadge(success, status, matched, bothConfirmed, left, right));
+  if (revealHasFocus) toggle.focus();
 }
 
 function sideCard(title: string, view: KeyView, reveal: boolean): HTMLElement {

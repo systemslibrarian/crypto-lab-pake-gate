@@ -227,7 +227,7 @@ test('the balanced lesson explains when guided runs replace Peer B’s password'
   await p.getByRole('button', { name: 'Honest run', exact: true }).click();
   await expect(peerB).toHaveValue('classroom A');
   await expect(p.locator('.verdict')).toHaveClass(/verdict--ok/);
-  const scan = await new AxeBuilder({ page }).include('.controls')
+  const scan = await new AxeBuilder({ page }).include('.controls').include('.split__keys')
     .withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze();
   expect(scan.violations).toEqual([]);
 });
@@ -1015,6 +1015,14 @@ test('keyboard focus survives PAKE registration, a matching run and view changes
   await page.keyboard.press('Enter');
   await expect(honest).toBeFocused();
   await expect(view.locator('.verdict')).toHaveClass(/verdict--ok/);
+  const reveal = view.getByRole('button', { name: 'reveal demo bytes', exact: true });
+  await reveal.press('Enter');
+  const hide = view.getByRole('button', { name: 'hide demo bytes', exact: true });
+  await expect(hide).toBeFocused();
+  await expect(hide).toHaveAttribute('aria-pressed', 'true');
+  await hide.press('Space');
+  await expect(reveal).toBeFocused();
+  await expect(reveal).toHaveAttribute('aria-pressed', 'false');
   await view.getByRole('button', { name: /Go deeper/ }).press('Enter');
   await expect(view.getByRole('button', { name: /Back to simple view/ })).toBeFocused();
   const wire = view.getByRole('checkbox', { name: /Wire only/ });
