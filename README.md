@@ -79,7 +79,7 @@ npm run dev        # local dev server
 npm run build      # static build → dist/  (deployed to GitHub Pages)
 ```
 
-Live demo (once Pages is enabled): `https://systemslibrarian.github.io/crypto-lab-pake-gate/`
+[Open the live PAKE Gate lesson](https://systemslibrarian.github.io/crypto-lab-pake-gate/).
 
 ## Test & verify
 
