@@ -62,14 +62,14 @@ export class SrpRunner extends StepMachine implements Runner {
     this.stages.push(
       {
         label: "Client → hello (A)",
-        run: () => { clientHello = this.client.hello(); return this.push(clientHello, ["A"], "The client sends its public Diffie–Hellman share A = g^a — useless to an eavesdropper without the password."); },
+        run: () => { clientHello = this.client.hello(); return this.push(clientHello, ["A"], "The client sends A = g^a mod N. The exponent a stays with the client."); },
       },
       {
         label: "Server → hello (salt, B)",
         run: () => {
           const delivered = this.wire.send(clientHello);
           serverHello = this.server.hello(delivered);
-          return this.push(serverHello, ["salt", "B"], "The server replies with the public salt and its own share B, blinded by the stored verifier — the password itself is never sent.");
+          return this.push(serverHello, ["salt", "B"], "The server sends the public salt and B = (k·v + g^b) mod N. The private exponent b and stored verifier v stay with the server.");
         },
       },
       {
@@ -117,8 +117,8 @@ export class SrpRunner extends StepMachine implements Runner {
     const t = this.client.trace;
     const scratch: ScratchRow[] = [
       { label: "a (private nonce)", plain: "my private nonce", term: "nonce", value: t.a !== undefined ? bigHex(t.a) : "—", secret: true },
-      { label: "x = H(salt, H(I:P))", plain: "my password-derived secret", term: "premaster", value: t.x !== undefined ? bigHex(t.x) : "—", secret: true },
-      { label: "A = g^a", plain: "my public share", term: "gpow", value: t.A !== undefined ? bigHex(t.A) : "—", secret: false },
+      { label: "x = H(salt, H(I:P))", plain: "my password-derived secret", term: "passwordScalar", value: t.x !== undefined ? bigHex(t.x) : "—", secret: true },
+      { label: "A = g^a", plain: "my public share", term: "srpClientShare", value: t.A !== undefined ? bigHex(t.A) : "—", secret: false },
       { label: "u = H(A,B)", plain: "shared scrambler", value: t.u !== undefined ? bigHex(t.u) : "—", secret: false },
       { label: "S (premaster)", plain: "my raw shared secret", term: "premaster", value: t.S !== undefined ? bigHex(t.S) : "—", secret: true },
     ];
@@ -131,7 +131,7 @@ export class SrpRunner extends StepMachine implements Runner {
       { label: "stored salt", plain: "stored salt (public)", term: "salt", value: bytesHex(this.record.salt), secret: false },
       { label: "stored v (verifier)", plain: "stored verifier (NOT the password)", term: "verifier", value: bigHex(this.record.v), secret: true },
       { label: "b (private nonce)", plain: "my private nonce", term: "nonce", value: t.b !== undefined ? bigHex(t.b) : "—", secret: true },
-      { label: "B = k·v + g^b", plain: "my public share", term: "gpow", value: t.B !== undefined ? bigHex(t.B) : "—", secret: false },
+      { label: "B = k·v + g^b", plain: "my public share", term: "srpServerShare", value: t.B !== undefined ? bigHex(t.B) : "—", secret: false },
       { label: "S (premaster)", plain: "my raw shared secret", term: "premaster", value: t.S !== undefined ? bigHex(t.S) : "—", secret: true },
     ];
     return { title: "Server", role: "holds only {salt, v}", scratch };

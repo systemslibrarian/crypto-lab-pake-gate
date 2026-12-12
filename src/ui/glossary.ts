@@ -16,12 +16,24 @@ export const GLOSSARY: Record<string, GlossaryEntry> = {
     text: "Just a big secret number. Multiplying a group element by a scalar is the one-way 'lock' step: easy to do, effectively impossible to undo without the number.",
   },
   gpow: {
-    title: "g^a — a Diffie–Hellman share",
-    text: "A public generator g raised to your secret exponent a. Publishing g^a reveals nothing about a (that's the discrete-log hardness), yet lets both sides mix secrets into one shared value.",
+    title: "public group value",
+    text: "A public group element. The protocol determines how the peers compute and use it.",
+  },
+  srpClientShare: {
+    title: "A — the SRP client share",
+    text: "The client computes A = g^a mod N. Recovering the private exponent a from A is a discrete-log problem in this group.",
+  },
+  srpServerShare: {
+    title: "B — the SRP server share",
+    text: "The server computes B = (k·v + g^b) mod N. The public share includes the stored verifier term k·v, while the private exponent b stays on the server.",
+  },
+  passwordScalar: {
+    title: "x — the password-derived scalar",
+    text: "The client uses the salt, identity and password to derive x. It uses x to account for the verifier term in the server share.",
   },
   nonce: {
     title: "private nonce",
-    text: "A fresh random number picked for THIS run only. It never leaves the box; it makes every handshake unique so a recorded transcript can't be replayed.",
+    text: "A private random exponent sampled for this run. It changes the public share with high probability. The protocol's confirmation also checks the key derived from this exchange.",
   },
   verifier: {
     title: "verifier v",

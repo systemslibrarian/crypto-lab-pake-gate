@@ -76,6 +76,14 @@ test('the introduction guides a new SRP password through registration', async ({
   await run.press('Enter');
   await expect(current.locator('.verdict')).toHaveClass(/verdict--ok/);
   await expect(password).toHaveValue('classroom phrase-WRONG');
+  const clientShare = current.getByRole('note', { name: /A — the SRP client share/ });
+  const serverShare = current.getByRole('note', { name: /B — the SRP server share/ });
+  await expect(clientShare).toHaveAccessibleName(/A = g\^a mod N.*discrete-log problem/);
+  await serverShare.focus();
+  await expect(serverShare.getByRole('tooltip')).toBeVisible();
+  await expect(serverShare.getByRole('tooltip')).toContainText('B = (k·v + g^b) mod N');
+  await expect(current.getByRole('note', { name: /x — the password-derived scalar/ })).toBeVisible();
+  await password.focus();
   const scan = await new AxeBuilder({ page }).include('.intro')
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
   expect(scan.violations).toEqual([]);
