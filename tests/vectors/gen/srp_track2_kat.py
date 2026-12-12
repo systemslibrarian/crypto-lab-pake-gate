@@ -2,7 +2,7 @@
 """Independent from-scratch KAT generator for the PAKE Gate SRP-6a Track-2 profile.
 
 Profile (declared standalone teaching profile — NOT RFC 5054's K/M1/M2, NOT RFC 2945
-SHA_Interleave): RFC 5054 Appendix A 4096-bit group (== RFC 3526 group 16), g=5,
+SHA_Interleave): RFC 5054 Appendix A 4096-bit prime and g=5 (RFC 3526 group 16 shares the prime and uses g=2),
 SHA-256, simple-hash K = SHA-256(PAD(S)), and the M1/M2 evidence messages below.
 
 This file uses ONLY hashlib + native big integers, written directly from the profile
@@ -101,7 +101,7 @@ def compute(fixture: dict) -> dict:
     hb = lambda by: by.hex()
     return {
         "profile": "srp6a/pake-gate-4096-sha256",
-        "group": "RFC 5054 4096-bit (== RFC 3526 group 16), g=5, SHA-256",
+        "group": "RFC 5054 4096-bit, g=5, SHA-256; RFC 3526 group 16 uses the same prime with g=2",
         "fixture": fixture,
         "k": hx(k),
         "x": hx(x),

@@ -1,6 +1,6 @@
 {
   "profile": "srp6a/pake-gate-4096-sha256",
-  "group": "RFC 5054 4096-bit (== RFC 3526 group 16), g=5, SHA-256",
+  "group": "RFC 5054 4096-bit, g=5, SHA-256; RFC 3526 group 16 uses the same prime with g=2",
   "fixture": {
     "I": "alice",
     "p": "Correct-Horse-Battery-Staple-42",
