@@ -35,8 +35,9 @@ only, plain-language scratchpad rows (“my private nonce”, “my public share
 *Honest run* / *Wrong password* — so a newcomer meets one handshake, not four dense tabs. The SRP form starts with a registered classroom password. To use a different made-up password, enter it and choose **Register {salt, v}** before **Honest run**. Clearing the field pauses registration and login until you enter a password.
 Each message that crosses **animates lifting out of the sender's box and settling on the
 Wire while the secret rows stay put and pulse their lock**, and carries a one-sentence
-plain-language caption (“sends its public Diffie–Hellman share `g^a` — useless without the
-password”). Pressing **Go deeper** reveals the full notation, in-context glossary tooltips
+plain-language caption. In SRP, the client sends the public value `A = g^a mod N`,
+which the server uses to compute its premaster secret. The exponent `a` stays with the
+client. Pressing **Go deeper** reveals the full notation, in-context glossary tooltips
 (scalar, verifier `v`, premaster `S`, Schnorr NIZK, salt…), the tamper / observer / breach
 panels, and the other three protocols. Nothing is dumbed down — the clarity is layered on
 top of the same profile-explicit, test-verified crypto.
