@@ -283,6 +283,28 @@ test('SRP registration preserves an exact -WRONG suffix and verifier lifetime', 
   expect(await saltRow.innerText()).toBe(registeredSalt);
 });
 
+test('SRP explains Unicode normalization for a confirmed login', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/');
+  const p = panel(page);
+  const input = p.getByRole('textbox', { name: 'Client password' });
+
+  await input.fill('caf\u00e9');
+  await p.getByRole('button', { name: 'Register {salt, v}', exact: true }).click();
+  const salt = p.getByRole('group', { name: 'stored salt (scrollable hex)' });
+  const savedSalt = await salt.innerText();
+
+  await input.fill('cafe\u0301');
+  await p.getByRole('button', { name: 'Honest run', exact: true }).click();
+  await expect(input).toHaveValue('cafe\u0301');
+  await expect(p.locator('.verdict')).toHaveClass(/verdict--ok/);
+  await expect(salt).toHaveText(savedSalt);
+  await expect(p.locator('.controls')).toContainText('normalizes passwords to Unicode NFC');
+  const scan = await new AxeBuilder({ page }).include('.controls').include('.split__keys')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze();
+  expect(scan.violations).toEqual([]);
+});
+
 test('SRP refuses a cleared password without replacing the registered record', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/');

@@ -32,7 +32,7 @@ Both peers run in the same browser page. Use only a made-up password.
 
 **Built for two audiences at once.** The lab opens in a guided *Start here* view — SRP-6a
 only, plain-language scratchpad rows (“my private nonce”, “my public share”), and just
-*Honest run* / *Wrong password* — so a newcomer meets one handshake, not four dense tabs. The SRP form starts with a registered classroom password. To use a different made-up password, enter it and choose **Register {salt, v}** before **Honest run**. Clearing the field pauses registration and login until you enter a password.
+*Honest run* / *Wrong password* — so a newcomer meets one handshake, not four dense tabs. The SRP form starts with a registered classroom password. To use a different made-up password, enter it and choose **Register {salt, v}** before **Honest run**. Clearing the field pauses registration and login until you enter a password. The stand-alone SRP profile normalizes passwords to Unicode NFC before UTF-8 encoding and hashing. Canonically equivalent spellings, such as the single character é and e followed by a combining acute accent, therefore produce the same password bytes. [RFC 5054 §2.3](https://www.rfc-editor.org/rfc/rfc5054.html#section-2.3) uses SASLprep for TLS-SRP text preparation.
 Each message that crosses **animates lifting out of the sender's box and settling on the
 Wire while the secret rows stay put and pulse their lock**, and carries a one-sentence
 plain-language caption. In SRP, the client sends the public value `A = g^a mod N`,

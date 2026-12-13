@@ -276,7 +276,12 @@ export class TabView {
       fields.append(s.wrap);
     }
     this.controlsHost.append(fields);
-    if (this.protocol !== "srp6a") {
+    if (this.protocol === "srp6a") {
+      this.controlsHost.append(el("p", {
+        class: "controls__pw-note",
+        text: "This SRP profile normalizes passwords to Unicode NFC before hashing their UTF-8 bytes. A single é and an e followed by a combining acute accent therefore count as the same password.",
+      }));
+    } else {
       this.controlsHost.append(el("p", {
         class: "controls__pw-note",
         text: "Step uses the entered pair. A blank Peer A uses hunter2, and a blank Peer B follows Peer A. Honest run and Wrong password replace Peer B’s value with a matching or different classroom value.",
