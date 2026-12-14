@@ -44,7 +44,7 @@ export function mountApp(root: HTMLElement): void {
       "the lab opens on ",
       el("em", { text: "SRP-6a" }),
       " with a classroom password already registered. To use a different made-up password, enter it and choose ",
-      el("em", { text: "Register {salt, v}" }),
+      el("em", { text: "Register SRP credential" }),
       " before pressing ",
       el("em", { text: "Honest run" }),
       ". When the entered password matches the registration, both peers confirm the key. The ",

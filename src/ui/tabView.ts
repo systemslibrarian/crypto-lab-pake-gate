@@ -256,7 +256,7 @@ export class TabView {
     fields.append(p.wrap);
 
     if (this.protocol === "srp6a") {
-      const reg = button("Register {salt, v}", () => {
+      const reg = button("Register SRP credential", () => {
         if (!this.readyForPasswordAction()) return;
         this.srpRegisteredPw = this.pwPrimary;
         this.srpRecord = srpRegister(ID_A, makePassword(this.srpRegisteredPw));

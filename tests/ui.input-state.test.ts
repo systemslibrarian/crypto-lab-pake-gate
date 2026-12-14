@@ -62,7 +62,7 @@ describe("manual runner captures password edits made before the first step", () 
     document.body.append(view.root);
 
     typeInto(view.root, "#srp6a-pw1", "legitimate-WRONG");
-    clickButton(view.root, "Register {salt, v}");
+    clickButton(view.root, "Register SRP credential");
     const salt = storedSalt(view.root);
 
     clickButton(view.root, "Honest run");

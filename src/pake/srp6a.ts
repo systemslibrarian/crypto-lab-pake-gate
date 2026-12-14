@@ -7,7 +7,7 @@
 //    the exact M1/M2 evidence messages below. These K/M1/M2 are a declared standalone
 //    teaching profile — NOT attributable to RFC 5054, which does not publish them.
 //
-// The server never stores the password: the registration record is {salt, v} only.
+// The server record is {I, salt, v}. The teaching controller retains the client password separately.
 
 import { SHA1, SHA256 } from "./hashes";
 import {

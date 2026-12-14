@@ -63,7 +63,7 @@ test('the introduction guides a new SRP password through registration', async ({
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('./');
   await expect(page.locator('.intro__how')).toContainText('with a classroom password already registered');
-  await expect(page.locator('.intro__how')).toContainText('Register {salt, v} before pressing Honest run');
+  await expect(page.locator('.intro__how')).toContainText('Register SRP credential before pressing Honest run');
   await expect(page.locator('.intro__how')).toContainText('Other steps are local calculations or checks');
   await expect(page.getByRole('list', { name: 'how to read the split view' })).toContainText('simulated message fields visible to an observer');
   const current = panel(page);
@@ -72,7 +72,7 @@ test('the introduction guides a new SRP password through registration', async ({
   await password.fill('classroom phrase-WRONG');
   await run.click();
   await expect(current.locator('.verdict')).toHaveClass(/verdict--alarm/);
-  await current.getByRole('button', { name: 'Register {salt, v}', exact: true }).press('Enter');
+  await current.getByRole('button', { name: 'Register SRP credential', exact: true }).press('Enter');
   await run.press('Enter');
   await expect(current.locator('.verdict')).toHaveClass(/verdict--ok/);
   await expect(password).toHaveValue('classroom phrase-WRONG');
@@ -269,7 +269,7 @@ test('SRP registration preserves an exact -WRONG suffix and verifier lifetime', 
   await expect(p).toContainText('the user identity, salt, and verifier');
   await expect(p).toContainText('separately retains the password you registered');
   await input.fill('legitimate-WRONG');
-  await p.getByRole('button', { name: 'Register {salt, v}', exact: true }).click();
+  await p.getByRole('button', { name: 'Register SRP credential', exact: true }).click();
 
   const saltRow = p.locator('.split__peer').nth(1).locator('.srow').filter({ hasText: 'stored salt' });
   const registeredSalt = await saltRow.innerText();
@@ -290,7 +290,7 @@ test('SRP Wrong password remains a mismatch for arbitrary classroom registration
   await page.goto('/');
   const p = panel(page);
   const input = p.getByRole('textbox', { name: 'Client password' });
-  const register = p.getByRole('button', { name: 'Register {salt, v}', exact: true });
+  const register = p.getByRole('button', { name: 'Register SRP credential', exact: true });
   const wrong = p.getByRole('button', { name: 'Wrong password', exact: true });
   const honest = p.getByRole('button', { name: 'Honest run', exact: true });
   const salt = p.getByRole('group', { name: 'stored salt (scrollable hex)' });
@@ -326,7 +326,7 @@ test('SRP explains Unicode normalization for a confirmed login', async ({ page }
   const input = p.getByRole('textbox', { name: 'Client password' });
 
   await input.fill('caf\u00e9');
-  await p.getByRole('button', { name: 'Register {salt, v}', exact: true }).click();
+  await p.getByRole('button', { name: 'Register SRP credential', exact: true }).click();
   const salt = p.getByRole('group', { name: 'stored salt (scrollable hex)' });
   const savedSalt = await salt.innerText();
 
@@ -349,7 +349,7 @@ test('SRP refuses a cleared password without replacing the registered record', a
   const initialPassword = await input.inputValue();
   await input.fill('hunter2');
   const run = p.getByRole('button', { name: 'Honest run', exact: true });
-  const register = p.getByRole('button', { name: 'Register {salt, v}', exact: true });
+  const register = p.getByRole('button', { name: 'Register SRP credential', exact: true });
   const salt = p.locator('.split__peer').nth(1).locator('.srow').filter({ hasText: 'stored salt' });
   await run.click();
   await expect(p.locator('.verdict')).toHaveClass(/verdict--ok/);
@@ -550,7 +550,7 @@ for (const protocol of PROTOCOLS) {
     // its registered verifier, so explicitly register the edited credential;
     // the balanced protocols need no separate registration phase.
     if (protocol === 'srp6a') {
-      await panel(page).getByRole('button', { name: 'Register {salt, v}', exact: true }).click();
+      await panel(page).getByRole('button', { name: 'Register SRP credential', exact: true }).click();
     }
     await panel(page).getByRole('button', { name: 'Honest run', exact: true }).click();
     await expect(panel(page).locator('.status__expect--stale')).toHaveCount(0);
@@ -687,7 +687,7 @@ test('the SRP breach panel dumps the verifier, and the grind reports what it tes
 
   // A password outside the wordlist must make the same attack honestly miss.
   await panel(page).locator('#srp6a-pw1').fill('a-password-not-in-any-wordlist-42');
-  await panel(page).getByRole('button', { name: 'Register {salt, v}', exact: true }).click();
+  await panel(page).getByRole('button', { name: 'Register SRP credential', exact: true }).click();
   await panel(page).getByRole('button', { name: 'Honest run', exact: true }).click();
   await panel(page).getByRole('button', { name: 'Server breach', exact: true }).click();
   await panel(page)
@@ -1094,7 +1094,7 @@ test('keyboard focus survives PAKE registration, a matching run and view changes
   const view = panel(page);
   const password = view.getByRole('textbox', { name: 'Client password' });
   await password.fill('classroom keyboard');
-  const register = view.getByRole('button', { name: 'Register {salt, v}', exact: true });
+  const register = view.getByRole('button', { name: 'Register SRP credential', exact: true });
   await register.press('Enter');
   await expect(register).toBeFocused();
   const honest = view.getByRole('button', { name: 'Honest run', exact: true });

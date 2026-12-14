@@ -736,7 +736,7 @@ export async function driveAllStates(page: Page, theme: string): Promise<void> {
   await scanAt('password edited, previous result discarded');
 
   // Register rebuilds the verifier record and resets the run.
-  await page.getByRole('button', { name: 'Register {salt, v}', exact: true }).click();
+  await page.getByRole('button', { name: 'Register SRP credential', exact: true }).click();
   await expect(page.locator('.status__expect--stale')).toHaveCount(0);
   await expect(page.locator('.wire__empty')).toBeVisible();
   await scanAt('verifier re-registered, run reset');
@@ -859,7 +859,7 @@ async function drivePanels(
     // rebuilding it, so typing a new password alone leaves the record — and
     // therefore the attack — pointed at the old one.
     await page.fill('#srp6a-pw1', 'hunter2');
-    await page.getByRole('button', { name: 'Register {salt, v}', exact: true }).click();
+    await page.getByRole('button', { name: 'Register SRP credential', exact: true }).click();
     await launcher(page, 'Server breach');
     await expect(page.locator('.breach')).toBeVisible();
     await expect(page.locator('.breach__dump-row')).toHaveCount(3);
@@ -886,7 +886,7 @@ async function drivePanels(
     // A password outside the wordlist — the same attack honestly finds nothing,
     // which is the other verdict ink and the lesson the panel is actually for.
     await page.fill('#srp6a-pw1', 'v0ndtqz-outside-every-list');
-    await page.getByRole('button', { name: 'Register {salt, v}', exact: true }).click();
+    await page.getByRole('button', { name: 'Register SRP credential', exact: true }).click();
     await expect(page.locator('.aux > *')).toHaveCount(0);
     await launcher(page, 'Server breach');
     await page.getByRole('button', { name: 'Run offline grind' }).click();
