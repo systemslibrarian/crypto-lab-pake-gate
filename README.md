@@ -44,7 +44,7 @@ top of the same profile-explicit, test-verified crypto.
 
 | Protocol | Family | What's distinctive | Standard |
 | --- | --- | --- | --- |
-| **SRP-6a** | augmented | the simulated server record is `{salt, v}`. The shared browser controller retains the registered password separately for the teaching client. | RFC 5054 (Informational); RFC 2945 is the earlier SRP-3 |
+| **SRP-6a** | augmented | the simulated server record contains the user identity, salt, and verifier. The shared browser controller retains the registered password separately for the teaching client. | RFC 5054 (Informational); RFC 2945 is the earlier SRP-3 |
 | **J-PAKE** | balanced | both peers share the password; Schnorr NIZK proofs, no verifier stored | RFC 8236 (+ RFC 8235) |
 | **CPace** | balanced | one round to exchange public shares; the lab then exchanges and verifies two explicit confirmation tags | draft-irtf-cfrg-cpace-21 (Internet-Draft, **not** an RFC) |
 | **Dragonfly** | balanced | hunting-and-pecking password→point (the surface Dragonblood attacked) | RFC 7664 (family behind WPA3 SAE) |

@@ -266,6 +266,8 @@ test('SRP registration preserves an exact -WRONG suffix and verifier lifetime', 
   await page.goto('/');
   const p = panel(page);
   const input = p.locator('#srp6a-pw1');
+  await expect(p).toContainText('the user identity, salt, and verifier');
+  await expect(p).toContainText('separately retains the password you registered');
   await input.fill('legitimate-WRONG');
   await p.getByRole('button', { name: 'Register {salt, v}', exact: true }).click();
 

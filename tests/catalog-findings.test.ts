@@ -21,7 +21,7 @@ describe("catalog claim boundaries", () => {
       "single-page teaching controller separately retains the password you registered",
     );
     expect(explanation).toContain(
-      "not part of the server record",
+      "simulated server record contains the user identity, salt, and verifier",
     );
   });
 

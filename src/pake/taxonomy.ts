@@ -36,7 +36,7 @@ export const TAXONOMY: TaxonomyRow[] = [
     id: "srp6a",
     name: "SRP-6a",
     kind: "augmented",
-    serverStored: "simulated server record: {salt, v = g^x}. The browser demo keeps the registered password separately.",
+    serverStored: "simulated server record: user identity, salt, and verifier v = g^x. The browser demo keeps the registered password separately.",
     rounds: "2 (client hello / server hello, then mutual proof)",
     quantumResistant: false,
     constructionFamily: "DH-group",

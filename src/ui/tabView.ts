@@ -37,7 +37,7 @@ const ID_B = DEMO_ID_B;
 // abstract definition (that lives in the taxonomy matrix below the tabs).
 const DEMONSTRATES: Record<ProtocolId, string> = {
   srp6a:
-    "The augmented case: the simulated server record contains only {salt, v}, never your password. This single-page teaching controller separately retains the password you registered so it can run the client and audit the demo; that browser-side state is not part of the server record. Watch the exchange end in a mutually confirmed key. A stolen verifier can let someone impersonate the SRP server to that user while the record remains valid. It also allows offline password guessing. The “Server breach” exercise covers the guessing risk.",
+    "The simulated server record contains the user identity, salt, and verifier. This single-page teaching controller separately retains the password you registered to run the client and audit the demo. Watch the exchange end in a mutually confirmed key. A stolen verifier can let someone impersonate the SRP server to that user while the record remains valid. It also allows offline password guessing. The “Server breach” exercise covers the guessing risk.",
   jpake:
     "The balanced case: two peers who share the same password each publish g^x with a zero-knowledge proof, then mix the password in — no verifier is stored anywhere. Try “Active tamper” on a Round-1 proof to watch the handshake abort before any key even exists.",
   cpace:
@@ -77,7 +77,7 @@ export class TabView {
   private publisher: WireCard["msg"]["from"] | null = null;
   private pulseTimer: number | null = null;
 
-  // SRP-only registration state. The record stores only {salt, v}; the plaintext it
+  // SRP-only registration state. The server record stores the identity, salt, and verifier; the plaintext it
   // was registered with is kept alongside so the observer audit can scan the wire
   // for the REGISTERED password too, not just the client-entered one (they differ
   // after a wrong-password run).

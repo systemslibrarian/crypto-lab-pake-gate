@@ -134,7 +134,7 @@ export class SrpRunner extends StepMachine implements Runner {
       { label: "B = k·v + g^b", plain: "my public share", term: "srpServerShare", value: t.B !== undefined ? bigHex(t.B) : "—", secret: false },
       { label: "S (premaster)", plain: "my raw shared secret", term: "premaster", value: t.S !== undefined ? bigHex(t.S) : "—", secret: true },
     ];
-    return { title: "Server", role: "holds only {salt, v}", scratch };
+    return { title: "Server", role: "stores the identity, salt, and verifier", scratch };
   }
 
   leftKey(): KeyView {
