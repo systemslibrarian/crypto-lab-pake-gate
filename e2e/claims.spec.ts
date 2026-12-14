@@ -283,6 +283,40 @@ test('SRP registration preserves an exact -WRONG suffix and verifier lifetime', 
   expect(await saltRow.innerText()).toBe(registeredSalt);
 });
 
+test('SRP Wrong password remains a mismatch for arbitrary classroom registrations', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/');
+  const p = panel(page);
+  const input = p.getByRole('textbox', { name: 'Client password' });
+  const register = p.getByRole('button', { name: 'Register {salt, v}', exact: true });
+  const wrong = p.getByRole('button', { name: 'Wrong password', exact: true });
+  const honest = p.getByRole('button', { name: 'Honest run', exact: true });
+  const salt = p.getByRole('group', { name: 'stored salt (scrollable hex)' });
+
+  for (const registered of ['example — wrong-password demo', 'classroom wrong password']) {
+    await input.fill(registered);
+    await register.click();
+    const savedSalt = await salt.innerText();
+    await input.fill('example');
+    await wrong.click();
+    await expect(input).toHaveValue('example');
+    await expect(p.locator('.verdict')).toHaveClass(/verdict--alarm/);
+    await expect(salt).toHaveText(savedSalt);
+    await honest.click();
+    await expect(p.locator('.status__expect')).toContainText('If the entered password matches');
+    await expect(p.locator('.verdict')).toHaveClass(/verdict--alarm/);
+
+    await input.fill(registered);
+    await honest.click();
+    await expect(p.locator('.verdict')).toHaveClass(/verdict--ok/);
+    await expect(salt).toHaveText(savedSalt);
+  }
+
+  const scan = await new AxeBuilder({ page }).include('.controls').include('.split__keys')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze();
+  expect(scan.violations).toEqual([]);
+});
+
 test('SRP explains Unicode normalization for a confirmed login', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/');

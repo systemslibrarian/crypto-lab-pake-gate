@@ -19,8 +19,20 @@ export interface Launcher {
 
 export function launchersFor(protocol: ProtocolId): Launcher[] {
   const base: Launcher[] = [
-    { id: "honest", label: "Honest run", expect: "Same password both sides → confirmed shared key (green success)." },
-    { id: "wrong-password", label: "Wrong password", expect: "Different second password → keys differ, confirmation fails → red alarm." },
+    {
+      id: "honest",
+      label: "Honest run",
+      expect: protocol === "srp6a"
+        ? "If the entered password matches the registration → confirmed shared key (green success)."
+        : "Same password both sides → confirmed shared key (green success).",
+    },
+    {
+      id: "wrong-password",
+      label: "Wrong password",
+      expect: protocol === "srp6a"
+        ? "A different classroom password is tried against the existing registration. Confirmation should fail (red alarm)."
+        : "Different second password → keys differ, confirmation fails → red alarm.",
+    },
     { id: "observer", label: "On-path observer", expect: "Reveal what a passive attacker sees over the current transcript (raw bytes)." },
     { id: "tamper", label: "Active tamper (menu)", expect: "Pick one curated tamper op; watch the handshake fail-closed at the rejecting step." },
   ];

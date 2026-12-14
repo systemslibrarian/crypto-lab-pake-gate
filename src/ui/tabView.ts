@@ -475,7 +475,10 @@ export class TabView {
         if (this.protocol === "srp6a") {
           // Keep the registered record and visible credential intact. The
           // scripted mismatch exists only as this run's client input.
-          this.srpClientPasswordOverride = `${exact} — wrong-password demo`;
+          const demoPassword = "classroom wrong password";
+          this.srpClientPasswordOverride = this.srpRegisteredPw?.normalize("NFC") === demoPassword
+            ? `${demoPassword}!`
+            : demoPassword;
         } else {
           this.pwPrimary = exact;
           this.pwSecondary = `${exact} — wrong-password demo`;
