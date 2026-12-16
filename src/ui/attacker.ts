@@ -170,7 +170,7 @@ export function renderSrpBreachPanel(
       el("h3", { class: "economics__title", text: "Three distinct breach economics" }),
       economicsRow("Balanced transcript", BREACH_ECONOMICS.balancedTranscript),
       economicsRow("Stolen SRP verifier", BREACH_ECONOMICS.srpVerifier),
-      economicsRow("Fully-compromised OPAQUE server", BREACH_ECONOMICS.opaqueServer),
+      economicsRow("OPAQUE record and OPRF secret exposed", BREACH_ECONOMICS.opaqueServer),
       el("p", { class: "economics__link" }, [
         el("a", { href: "https://systemslibrarian.github.io/crypto-lab-opaque-gate/", target: "_blank", rel: "noopener" }, ["Take the next step → OPAQUE Gate"]),
       ]),

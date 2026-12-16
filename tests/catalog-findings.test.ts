@@ -49,8 +49,10 @@ describe("catalog claim boundaries", () => {
     expect(opaque.serverStored).toContain("OPRF and server key material");
     expect(opaque.rounds).toContain("registration request / response / record");
     expect(opaque.rounds).toContain("login KE1 / KE2 / KE3");
-    expect(opaque.notes).toContain("RegistrationRecord alone is not the same as full server compromise");
-    expect(BREACH_ECONOMICS.opaqueServer).toContain("RegistrationRecord plus OPRF/server key material");
+    for (const claim of [opaque.notes, BREACH_ECONOMICS.opaqueServer]) {
+      expect(claim).toContain("matching OPRF secret");
+      expect(claim).toContain("even when the server’s 3DH private key remains protected");
+    }
   });
 
   it("locks the patched minimatch dependency", () => {

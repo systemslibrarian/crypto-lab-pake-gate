@@ -60,8 +60,12 @@ export const GLOSSARY: Record<string, GlossaryEntry> = {
     text: "The loop keeps the first valid password-derived curve point and runs at least 40 iterations in this profile. The local count is sensitive because the work depends on the password.",
   },
   isk: {
-    title: "session key (ISK)",
-    text: "The final strong key both sides derive. Same on both ends after an honest run; used to protect the actual session.",
+    title: "intermediate session key (ISK)",
+    text: "The private output of CPace. Give it to the application’s key derivation function as secret input. Keep it off the wire and out of logs.",
+  },
+  sessionkey: {
+    title: "session key",
+    text: "Secret key material for a session. Both peers derive the same value in a successful exchange.",
   },
 };
 

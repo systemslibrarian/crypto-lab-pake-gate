@@ -51,6 +51,8 @@ test('the taxonomy labels the OPAQUE reference and names all three components', 
   await expect(opaque.getByRole('rowheader')).toContainText('OPAQUE (reference only)');
   await expect(opaque.getByRole('cell', { name: 'OPRF + credential recovery + AKE', exact: true })).toBeVisible();
   await expect(opaque).toContainText('RFC 9807 instantiates the authenticated key exchange with 3DH');
+  await expect(opaque).toContainText('Protect the OPRF secret as well as the registration records');
+  await expect(opaque).toContainText('even if the 3DH private key stays protected');
   await expect(opaque).toContainText('client_public_key, masking_key, envelope');
   await expect(opaque).toContainText('login KE1 / KE2 / KE3');
   await expect(page.getByRole('tab', { name: /OPAQUE/ })).toHaveCount(0);
@@ -1021,7 +1023,9 @@ test('CPace confirmation remains pending until each peer verifies its received t
   await expect(step).toBeDisabled();
   await expect(current.getByRole('button', { name: /Reset/ })).toBeFocused();
   expect(await statusPill(page)).toMatch(/confirmed/i);
-  const { violations } = await new AxeBuilder({ page }).include('.controls__stepper')
+  await expect(current.getByText(/keep K and ISK private/)).toHaveCount(2);
+  await expect(current.getByRole('note', { name: /intermediate session key.*secret input/i })).toHaveCount(2);
+  const { violations } = await new AxeBuilder({ page }).include('.controls__stepper').include('.scratch')
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
   expect(violations).toEqual([]);
 });

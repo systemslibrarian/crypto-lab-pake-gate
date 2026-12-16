@@ -116,14 +116,14 @@ export const TAXONOMY: TaxonomyRow[] = [
     standardization: "RFC 9807 (Informational, July 2025)",
     deployment: "WhatsApp (end-to-end encrypted backups); facebook/opaque-ke reference impl",
     reachFor:
-      "an augmented PAKE that hides the password from the server and resists password precomputation. RFC 9807 instantiates the authenticated key exchange with 3DH.",
+      "an augmented PAKE that hides the password from the server and resists password precomputation. RFC 9807 instantiates the authenticated key exchange with 3DH. Protect the OPRF secret as well as the registration records. Exposure of both permits offline password guessing even if the 3DH private key stays protected.",
     reference: true,
     deepLink: {
       href: "https://systemslibrarian.github.io/crypto-lab-opaque-gate/",
       label: "Take the next step → OPAQUE Gate",
     },
     notes:
-      "Stealing a RegistrationRecord alone is not the same as full server compromise. With the record plus the single server's OPRF and server key material, per-user offline guesses remain possible; OPAQUE prevents reusable precomputation when the OPRF secret is unpredictable, and key stretching raises each guess's cost.",
+      "A registration record and the matching OPRF secret enable offline password guessing in the single-server profile even when the server’s 3DH private key remains protected. An unpredictable OPRF secret protects against reusable precomputation. Key stretching raises the cost per guess.",
   },
 ];
 
@@ -134,5 +134,5 @@ export const BREACH_ECONOMICS = {
   srpVerifier:
     "Stolen SRP verifier: permits per-user offline password guessing and compromises the server role while the record remains valid. This exercise demonstrates only the guessing risk.",
   opaqueServer:
-    "Fully compromised single OPAQUE server — RegistrationRecord plus OPRF/server key material: a per-user offline dictionary attack REMAINS possible; stealing the record alone is a narrower event. OPAQUE prevents reusable PRECOMPUTATION, and key stretching hardens each guess.",
+    "In single-server OPAQUE, a registration record and the matching OPRF secret enable offline password guessing even when the server’s 3DH private key remains protected. The server’s 3DH key protects a separate authentication function. An unpredictable OPRF secret protects against reusable precomputation, and key stretching raises the cost per guess.",
 } as const;

@@ -53,6 +53,8 @@ The standalone SRP-6a/SHA-256 profile uses the 4096-bit prime and generator 5 fr
 
 The Dragonfly scratchpads show the local password-element iteration counts. This profile retains the first valid point and runs at least 40 iterations. The counts are sensitive local diagnostics. The simulated wire carries the Commit and Confirm messages. [RFC 7664 §§3.2–3.4](https://www.rfc-editor.org/rfc/rfc7664.html#section-3.2)
 
+The CPace scratchpads display the shared point K and the intermediate session key ISK for teaching. Both values stay private in a real protocol. CPace returns ISK to the application as secret key material, and the draft recommends deriving the higher-level protocol’s keys from it with a KDF. [CPace draft-21 §4](https://datatracker.ietf.org/doc/html/draft-irtf-cfrg-cpace-21#section-4)
+
 Plus a family **taxonomy matrix** (with an [OPAQUE / RFC 9807 §§3–6](https://www.rfc-editor.org/rfc/rfc9807.html#section-3) reference row and a deep link to
 the sibling [OPAQUE Gate](https://systemslibrarian.github.io/crypto-lab-opaque-gate/) lab), a
 curated **tamper** menu, an **offline-grind** simulator contrasting balanced-transcript vs
@@ -63,7 +65,9 @@ hunt-and-peck iterations and exactly what the legacy timing difference leaks to 
 The OPAQUE row is a reference. Registration stores a client public key, masking key and
 envelope. Login combines an oblivious pseudorandom function and credential recovery with
 mutual authentication using 3DH in RFC 9807. A leaked registration record exposes fewer
-secrets than a full server compromise.
+secrets than a full server compromise. In the single-server profile, exposure of the
+record and the matching OPRF secret permits offline password guessing even when the
+server's 3DH private key remains protected. [RFC 9807 §§10.2, 10.11–10.12](https://www.rfc-editor.org/rfc/rfc9807.html#section-10.11)
 
 ## Run it
 

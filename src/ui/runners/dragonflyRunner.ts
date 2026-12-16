@@ -84,7 +84,7 @@ export class DragonflyRunner extends StepMachine implements Runner {
       { label: "scalar (self)", plain: "my public share", term: "scalar", value: t.scalarSelf !== undefined ? bigHex(t.scalarSelf) : "—", secret: false },
       { label: "ss (shared x)", plain: "my raw shared secret", term: "premaster", value: t.ss !== undefined ? bigHex(t.ss) : "—", secret: true },
       { label: "kck (confirm key)", plain: "my confirmation key", term: "confirmtag", value: t.kck ? bytesHex(t.kck) : "—", secret: true },
-      { label: "mk (session key)", plain: "my session key", term: "isk", value: t.mk ? bytesHex(t.mk) : "—", secret: true },
+      { label: "mk (session key)", plain: "my session key", term: "sessionkey", value: t.mk ? bytesHex(t.mk) : "—", secret: true },
     ];
     return { title, role: `self "${self}", peer "${peer}"`, scratch };
   }
