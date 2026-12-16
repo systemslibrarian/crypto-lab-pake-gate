@@ -17,11 +17,11 @@ export function renderWirePanel(
   host.append(
     el("div", { class: "wire__caption" }, [
       el("strong", { text: "The Wire" }),
-      el("span", { class: "wire__caption-sub", text: " — everything an on-path observer sees. Nothing else crosses the network." }),
+      el("span", { class: "wire__caption-sub", text: " — simulated message fields visible to an on-path observer. This view omits network timing." }),
     ]),
   );
   if (cards.length === 0) {
-    host.append(el("p", { class: "wire__empty", text: "No messages yet. Press Step (or a scripted run) to cross a message." }));
+    host.append(el("p", { class: "wire__empty", text: "No messages yet. Step advances one operation. A message appears here when a peer sends it." }));
     return;
   }
   cards.forEach((card, i) => {

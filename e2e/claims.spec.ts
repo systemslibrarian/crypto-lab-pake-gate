@@ -1033,6 +1033,16 @@ test('Dragonfly keeps password-element iteration counts in local scratchpads', a
   await page.goto('/');
   await openTab(page, 'dragonfly');
   const p = panel(page);
+  await expect(p.locator('.wire__caption')).toContainText('This view omits network timing.');
+  const step = p.getByRole('button', { name: 'Step ▸' });
+  for (let next = 2; next <= 3; next++) {
+    await step.press('Enter');
+    await expect(p.locator('.wire__empty')).toContainText('Step advances one operation.');
+    await expect(p.locator('.wcard')).toHaveCount(0);
+    expect(await statusPill(page)).toBe(`Step ${next} of 12 ready.`);
+  }
+  await step.press('Enter');
+  await expect(p.locator('.wcard__step')).toHaveText(['commit']);
   await p.getByRole('button', { name: 'Honest run', exact: true }).click();
   await expect(p.locator('.verdict')).toHaveClass(/verdict--ok/);
 
@@ -1054,6 +1064,7 @@ test('Dragonfly keeps password-element iteration counts in local scratchpads', a
   await expect(firstNote.getByRole('tooltip')).toContainText('at least 40 iterations');
   await expect(firstNote).toHaveAccessibleName(/local count is sensitive/);
   await expect(p.locator('.wcard')).toHaveCount(4);
+  await expect(p.locator('.wcard__step')).toHaveText(['commit', 'commit', 'confirm', 'confirm']);
   await expect(p.locator('.wcard').filter({ hasText: /PE iterations|hunt-and-peck tries/ })).toHaveCount(0);
   const scan = await new AxeBuilder({ page }).include('.scratch')
     .withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze();
