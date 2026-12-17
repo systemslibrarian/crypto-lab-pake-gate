@@ -43,6 +43,7 @@ function millerRabin(n: bigint, bases: bigint[]): boolean {
   return true;
 }
 const BASES = [2n, 3n, 5n, 7n, 11n, 13n, 17n, 19n, 23n, 29n, 31n, 37n];
+const SAFE_PRIME_TIMEOUT_MS = 30_000;
 
 describe("group parameters are safe primes of the expected bit length", () => {
   for (const [name, p, bits, g] of [
@@ -50,12 +51,17 @@ describe("group parameters are safe primes of the expected bit length", () => {
     ["SRP 4096", SRP_GROUP_4096_SHA256.N, 4096, 5n],
     ["J-PAKE 3072", JPAKE_GROUP_3072.p, 3072, 2n],
   ] as const) {
+    // Twelve Miller-Rabin bases on p and on (p-1)/2 with a BigInt modpow is fixed,
+    // CPU-bound work: about 1 s for the 4096-bit group on an idle machine and
+    // 1.7-2.5 s on CI runners, which left little room under vitest's 5 s default
+    // and timed out under heavy load. The budget is sized to that work; fewer
+    // bases would be faster but would weaken the check, so the bases stay.
     it(`${name}: ${bits}-bit safe prime`, () => {
       expect(p.toString(2).length).toBe(bits);
       expect(millerRabin(p, BASES)).toBe(true);
       expect(millerRabin((p - 1n) / 2n, BASES)).toBe(true);
       expect(g).toBeGreaterThan(1n);
-    });
+    }, SAFE_PRIME_TIMEOUT_MS);
   }
 
   it("J-PAKE q = (p-1)/2 is exposed and consistent", () => {
