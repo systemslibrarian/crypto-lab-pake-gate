@@ -39,9 +39,9 @@ const DEMONSTRATES: Record<ProtocolId, string> = {
   srp6a:
     "The simulated server record contains the user identity, salt, and verifier. This single-page teaching controller separately retains the password you registered to run the client and audit the demo. Watch the exchange end in a mutually confirmed key. A stolen verifier can let someone impersonate the SRP server to that user while the record remains valid. It also allows offline password guessing. The “Server breach” exercise covers the guessing risk.",
   jpake:
-    "The balanced case: two peers who share the same password each publish g^x with a zero-knowledge proof, then mix the password in — no verifier is stored anywhere. Try “Active tamper” on a Round-1 proof to watch the handshake abort before any key even exists.",
+    "In Round 1 the peers each send two public group elements and a zero-knowledge proof for each exponent. Round 2 uses the password to form a new element on each side. The peers keep their shared password and store no verifier. The lab then verifies a confirmation tag in each direction.",
   cpace:
-    "The compact one-round balanced PAKE the CFRG chose: the generator is derived from the password AND the session context, a Diffie–Hellman runs over it, and the key is bound to the whole transcript before confirmation.",
+    "CPace derives a generator from the password and session context for a one-round Diffie–Hellman exchange. Its intermediate session key binds the session identifier, shared point, both public shares and their associated data. The lab then sends and verifies separate confirmation tags.",
   dragonfly:
     "The family behind WPA3’s SAE: the password is mapped to a curve point by “hunting and pecking.” That search loop is exactly what the Dragonblood attack timed — open the Dragonblood panel to see the leak, and why the honest run uses a minimum-iteration derivation.",
 };

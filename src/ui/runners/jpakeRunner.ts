@@ -56,7 +56,7 @@ export class JPakeRunner extends StepMachine implements Runner {
     let a1c: WireCard, b1c: WireCard, a2c: WireCard, b2c: WireCard, acc: WireCard, bcc: WireCard;
     this.stages.push(
       { label: "A → Round 1", run: () => { a1 = this.maybeTamper(this.a.round1()); return (a1c = this.push(a1, ["g1", "g2", "V1", "r1", "V2", "r2"], "Peer A publishes two public group elements plus a zero-knowledge (Schnorr) proof for each — 'I know the exponent behind this' — without revealing the exponent.")); } },
-      { label: "B → Round 1", run: () => { b1 = this.maybeTamper(this.b.round1()); return (b1c = this.push(b1, ["g3", "g4", "V3", "r3", "V4", "r4"], "Peer B does the same: two public elements and their zero-knowledge proofs. No password material has crossed — only proofs of knowledge.")); } },
+      { label: "B → Round 1", run: () => { b1 = this.maybeTamper(this.b.round1()); return (b1c = this.push(b1, ["g3", "g4", "V3", "r3", "V4", "r4"], "Peer B also sends two public elements and their zero-knowledge proofs. Round 1 uses fresh exponents. The peers use the password when forming the Round 2 elements.")); } },
       { label: "A receives B's Round 1", run: () => { this.consuming = b1c; this.a.recvRound1(b1); return null; } },
       { label: "B receives A's Round 1", run: () => { this.consuming = a1c; this.b.recvRound1(a1); return null; } },
       { label: "A → Round 2", run: () => { a2 = this.maybeTamper(this.a.round2()); return (a2c = this.push(a2, ["elem", "V", "r"], "A uses its own password to compute a new public group element and a proof of knowledge of its exponent.")); } },

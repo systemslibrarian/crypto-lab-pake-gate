@@ -45,7 +45,7 @@ top of the same profile-explicit, test-verified crypto.
 | Protocol | Family | What's distinctive | Standard |
 | --- | --- | --- | --- |
 | **SRP-6a** | augmented | the simulated server record contains the user identity, salt, and verifier. The shared browser controller retains the registered password separately for the teaching client. | RFC 5054 (Informational); RFC 2945 is the earlier SRP-3 |
-| **J-PAKE** | balanced | both peers share the password; Schnorr NIZK proofs, no verifier stored | RFC 8236 (+ RFC 8235) |
+| **J-PAKE** | balanced | each peer sends two public elements with Schnorr proofs in Round 1, then uses its password to form a new element in Round 2 | RFC 8236 (+ RFC 8235) |
 | **CPace** | balanced | one round to exchange public shares; the lab then exchanges and verifies two explicit confirmation tags | draft-irtf-cfrg-cpace-21 (Internet-Draft, **not** an RFC) |
 | **Dragonfly** | balanced | hunting-and-pecking password→point (the surface Dragonblood attacked) | RFC 7664 (family behind WPA3 SAE) |
 
@@ -53,7 +53,7 @@ The standalone SRP-6a/SHA-256 profile uses the 4096-bit prime and generator 5 fr
 
 The Dragonfly scratchpads show the local password-element iteration counts. This profile retains the first valid point and runs at least 40 iterations. The counts are sensitive local diagnostics. The simulated wire carries the Commit and Confirm messages. [RFC 7664 §§3.2–3.4](https://www.rfc-editor.org/rfc/rfc7664.html#section-3.2)
 
-The CPace scratchpads display the shared point K and the intermediate session key ISK for teaching. Both values stay private in a real protocol. CPace returns ISK to the application as secret key material, and the draft recommends deriving the higher-level protocol’s keys from it with a KDF. [CPace draft-21 §4](https://datatracker.ietf.org/doc/html/draft-irtf-cfrg-cpace-21#section-4)
+In this CPace profile, both public shares and their associated data form the transcript used to derive the intermediate session key ISK. The derivation also uses the session identifier and the shared point K. The lab then exchanges confirmation tags computed with a key derived from ISK. The scratchpads display K and ISK for teaching. Both values stay private in a real protocol. The draft recommends deriving higher-level protocol keys from ISK with a KDF. [CPace draft-21 §§7.2, 10.3–10.4](https://datatracker.ietf.org/doc/html/draft-irtf-cfrg-cpace-21#section-7.2)
 
 Plus a family **taxonomy matrix** (with an [OPAQUE / RFC 9807 §§3–6](https://www.rfc-editor.org/rfc/rfc9807.html#section-3) reference row and a deep link to
 the sibling [OPAQUE Gate](https://systemslibrarian.github.io/crypto-lab-opaque-gate/) lab), a

@@ -1,0 +1,52 @@
+import AxeBuilder from '@axe-core/playwright';
+import { expect, test } from '@playwright/test';
+
+test('J-PAKE teaches and displays two public elements per peer before password mixing', async ({ page }) => {
+  await page.goto('./');
+  await page.getByRole('button', { name: /Go deeper/ }).press('Enter');
+  await page.getByRole('tab', { name: 'J-PAKE', exact: true }).press('Enter');
+  const panel = page.getByRole('tabpanel');
+  const explainer = panel.getByRole('region', { name: 'About J-PAKE' });
+  await expect(explainer).toContainText('each send two public group elements');
+  await expect(explainer).toContainText('Round 2 uses the password');
+  const step = panel.getByRole('button', { name: 'Step ▸' });
+  await panel.getByRole('textbox', { name: 'Peer A password' }).fill('classroom proof');
+  await panel.getByRole('textbox', { name: 'Peer B password' }).fill('classroom proof');
+  for (let i = 0; i < 2; i++) await step.press('Enter');
+  const cards = panel.locator('.wcard');
+  await expect(cards).toHaveCount(2);
+  await expect(cards.first().locator('.wfield__name')).toHaveText(['g1', 'g2', 'V1', 'r1', 'V2', 'r2', 'id']);
+  await expect(cards.last().locator('.wfield__name')).toHaveText(['g3', 'g4', 'V3', 'r3', 'V4', 'r4', 'id']);
+  await expect(cards.first()).toContainText('two public group elements');
+  await expect(cards.last()).toContainText('two public elements');
+  await expect(panel.locator('.verdict--pending')).toBeVisible();
+  for (let i = 0; i < 3; i++) await step.press('Enter');
+  await expect(cards).toHaveCount(3);
+  await expect(cards.last()).toContainText('uses its own password');
+  await expect(panel.locator('.verdict--pending')).toBeVisible();
+  for (let i = 0; i < 9; i++) await step.press('Enter');
+  await expect(panel.locator('.verdict--ok')).toBeVisible();
+  const audit = await new AxeBuilder({ page }).include('.explainer')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze();
+  expect(audit.violations).toEqual([]);
+});
+
+test('CPace identifies both share messages as the key transcript before confirmation', async ({ page }) => {
+  await page.goto('./');
+  await page.getByRole('button', { name: /Go deeper/ }).press('Enter');
+  await page.getByRole('tab', { name: 'CPace', exact: true }).press('Enter');
+  const panel = page.getByRole('tabpanel');
+  const explainer = panel.getByRole('region', { name: 'About CPace' });
+  await expect(explainer).toContainText('both public shares and their associated data');
+  await expect(explainer).toContainText('separate confirmation tags');
+  const step = panel.getByRole('button', { name: 'Step ▸' });
+  for (let i = 0; i < 4; i++) await step.press('Enter');
+  await expect(panel.locator('.wcard')).toHaveCount(2);
+  const fingerprints = await panel.locator('.keycard__fp-value').allTextContents();
+  expect(fingerprints).toHaveLength(2);
+  expect(fingerprints[0]).toBe(fingerprints[1]);
+  await expect(panel.locator('.verdict--pending')).toBeVisible();
+  for (let i = 0; i < 4; i++) await step.press('Enter');
+  await expect(panel.locator('.wcard')).toHaveCount(4);
+  await expect(panel.locator('.verdict--ok')).toBeVisible();
+});
