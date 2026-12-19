@@ -53,8 +53,8 @@ const cases = [
   [
     "idle password edits keep the constructor runner",
     "src/ui/tabView.ts",
-    "    if (discardedVisibleState) this.invalidated = true;\n    this.runner = this.freshRunner();",
-    "    if (discardedVisibleState) this.invalidated = true;\n    if (!discardedVisibleState) return;\n    this.runner = this.freshRunner();",
+    "    if (discardedVisibleState) this.invalidated = true;\n    try {\n      this.runner = this.freshRunner();",
+    "    if (discardedVisibleState) this.invalidated = true;\n    if (!discardedVisibleState) return;\n    try {\n      this.runner = this.freshRunner();",
     vitest("tests/ui.input-state.test.ts", "uses the visible J-PAKE inputs instead of the constructor defaults"),
   ],
   [
