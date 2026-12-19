@@ -262,9 +262,21 @@ export class TabView {
     if (this.protocol === "srp6a") {
       const reg = button("Register SRP credential", () => {
         if (!this.readyForPasswordAction()) return;
-        this.srpRegisteredPw = this.pwPrimary;
-        this.srpRecord = srpRegister(ID_A, makePassword(this.srpRegisteredPw));
-        this.srpClientPasswordOverride = null;
+        const password = this.pwPrimary;
+        let record: SrpVerifierRecord;
+        try {
+          record = srpRegister(ID_A, makePassword(password));
+        } catch {
+          this.renderStatus();
+          this.statusHost.append(el("span", {
+            id: "srp6a-registration-status",
+            class: "status__expect",
+            text: "Registration could not finish. The previous registration is still active. Try registering again.",
+          }));
+          return;
+        }
+        this.srpRecord = record;
+        this.srpRegisteredPw = password;
         this.reset(true);
       }, { id: `${this.protocol}-register`, class: "btn--secondary", title: "One-time: derive and store the verifier record" });
       fields.append(el("div", { class: "field field--action" }, [reg]));

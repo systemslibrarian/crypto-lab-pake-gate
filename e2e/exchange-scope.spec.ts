@@ -68,3 +68,42 @@ test('password fields expose the classroom warning and protocol-specific instruc
     .withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze();
   expect(audit.violations).toEqual([]);
 });
+
+test('interrupted SRP registration preserves the earlier credential and offers retry', async ({ page }) => {
+  await page.setViewportSize({ width: 380, height: 844 });
+  await page.goto('./');
+  const panel = page.getByRole('tabpanel');
+  const password = panel.getByRole('textbox', { name: 'Client password' });
+  const register = panel.getByRole('button', { name: 'Register SRP credential', exact: true });
+  const honest = panel.getByRole('button', { name: 'Honest run', exact: true });
+  const status = panel.locator('#srp6a-registration-status');
+  await password.fill('second classroom e\u0301');
+  await page.evaluate(() => {
+    const original = crypto.getRandomValues;
+    crypto.getRandomValues = function () {
+      crypto.getRandomValues = original;
+      throw new Error('Simulated registration interruption');
+    };
+  });
+
+  await register.press('Enter');
+  await expect(status).toContainText('The previous registration is still active');
+  await expect(status.locator('..')).toHaveAttribute('role', 'status');
+  await expect(register).toBeFocused();
+  await expect(password).toHaveValue('second classroom e\u0301');
+  const scan = await new AxeBuilder({ page }).include('#srp6a-registration-status')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze();
+  expect(scan.violations).toEqual([]);
+
+  await password.fill('hunter2');
+  await honest.press('Enter');
+  await expect(panel.locator('.verdict')).toHaveClass(/verdict--ok/);
+
+  await password.fill('second classroom e\u0301');
+  await register.press('Enter');
+  await expect(status).toHaveCount(0);
+  await expect(register).toBeFocused();
+  await password.fill('second classroom é');
+  await honest.press('Enter');
+  await expect(panel.locator('.verdict')).toHaveClass(/verdict--ok/);
+});
