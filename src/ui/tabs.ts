@@ -79,6 +79,8 @@ export function mountApp(root: HTMLElement): void {
 
   const views = new Map<ProtocolId, TabView>();
   const buttons = new Map<ProtocolId, HTMLButtonElement>();
+  const panels = new Map<ProtocolId, HTMLElement>();
+  let selectedPanel: HTMLElement | undefined;
   let unlocked = false;
 
   const GATED: ProtocolId[] = ["jpake", "cpace", "dragonfly"];
@@ -116,7 +118,16 @@ export function mountApp(root: HTMLElement): void {
       view.onGoDeeper = unlock;
       views.set(id, view);
     }
-    panelHost.replaceChildren(view.root);
+    const panel = panels.get(id)!;
+    if (selectedPanel !== panel) {
+      if (selectedPanel) {
+        selectedPanel.hidden = true;
+        selectedPanel.replaceChildren();
+      }
+      panel.append(view.root);
+      panel.hidden = false;
+      selectedPanel = panel;
+    }
   };
 
   TABS.forEach((t, i) => {
@@ -126,6 +137,7 @@ export function mountApp(root: HTMLElement): void {
       role: "tab",
       id: `tab-${t.id}`,
       "aria-selected": "false",
+      "aria-controls": `panel-${t.id}`,
       tabindex: "-1",
     }, [t.label]) as HTMLButtonElement;
     btn.addEventListener("click", () => select(t.id));
@@ -146,6 +158,15 @@ export function mountApp(root: HTMLElement): void {
     });
     buttons.set(t.id, btn);
     tablist.append(btn);
+    const panel = el("div", {
+      id: `panel-${t.id}`,
+      role: "tabpanel",
+      "aria-labelledby": btn.id,
+      tabindex: "0",
+      hidden: true,
+    });
+    panels.set(t.id, panel);
+    panelHost.append(panel);
   });
 
   applyGate();

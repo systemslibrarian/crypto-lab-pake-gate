@@ -113,7 +113,7 @@ export class TabView {
   onGoDeeper?: () => void;
 
   constructor(readonly protocol: ProtocolId, opts?: { startDeep?: boolean }) {
-    this.root = el("div", { class: "tabview", role: "tabpanel" });
+    this.root = el("div", { class: "tabview" });
     if (opts?.startDeep) this.depth = "deep";
     if (protocol === "srp6a") this.pwPrimary = "hunter2";
     this.runner = this.freshRunner();
