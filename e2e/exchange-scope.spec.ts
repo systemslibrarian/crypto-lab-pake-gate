@@ -50,3 +50,21 @@ test('CPace identifies both share messages as the key transcript before confirma
   await expect(panel.locator('.wcard')).toHaveCount(4);
   await expect(panel.locator('.verdict--ok')).toBeVisible();
 });
+
+test('password fields expose the classroom warning and protocol-specific instructions', async ({ page }) => {
+  await page.goto('./');
+  const panel = page.getByRole('tabpanel');
+  const client = panel.getByRole('textbox', { name: 'Client password' });
+  await expect(client).toHaveAccessibleDescription(/never a real password.*normalizes passwords to Unicode NFC/);
+  await page.getByRole('button', { name: /Go deeper/ }).press('Enter');
+  for (const name of ['J-PAKE', 'CPace', 'Dragonfly']) {
+    await page.getByRole('tab', { name, exact: true }).press('Enter');
+    for (const peer of ['Peer A password', 'Peer B password']) {
+      await expect(panel.getByRole('textbox', { name: peer }))
+        .toHaveAccessibleDescription(/never a real password.*A blank Peer A uses hunter2.*a blank Peer B follows Peer A/);
+    }
+  }
+  const audit = await new AxeBuilder({ page }).include('.controls')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze();
+  expect(audit.violations).toEqual([]);
+});

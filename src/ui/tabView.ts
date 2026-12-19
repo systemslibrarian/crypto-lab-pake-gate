@@ -245,12 +245,16 @@ export class TabView {
     // Password fields.
     const fields = el("div", { class: "controls__fields" });
     const primaryLabel = this.protocol === "srp6a" ? "Client password" : "Peer A password";
+    const passwordHelpId = `${this.protocol}-password-help`;
+    const demoWarningId = `${this.protocol}-password-demo-warning`;
+    const passwordDescription = `${demoWarningId} ${passwordHelpId}`;
     const p = labeledInput(primaryLabel, {
       id: `${this.protocol}-pw1`,
       type: "text",
       value: this.pwPrimary,
       placeholder: "hunter2",
       autocomplete: "off",
+      "aria-describedby": passwordDescription,
     });
     p.input.addEventListener("input", () => { this.pwPrimary = p.input.value; this.invalidateRun(); });
     fields.append(p.wrap);
@@ -271,6 +275,7 @@ export class TabView {
         value: this.pwSecondary,
         placeholder: "(same as A)",
         autocomplete: "off",
+        "aria-describedby": passwordDescription,
       });
       s.input.addEventListener("input", () => { this.pwSecondary = s.input.value; this.invalidateRun(); });
       fields.append(s.wrap);
@@ -279,11 +284,13 @@ export class TabView {
     if (this.protocol === "srp6a") {
       this.controlsHost.append(el("p", {
         class: "controls__pw-note",
+        id: passwordHelpId,
         text: "This SRP profile normalizes passwords to Unicode NFC before hashing their UTF-8 bytes. A single é and an e followed by a combining acute accent therefore count as the same password.",
       }));
     } else {
       this.controlsHost.append(el("p", {
         class: "controls__pw-note",
+        id: passwordHelpId,
         text: "Step uses the entered pair. A blank Peer A uses hunter2, and a blank Peer B follows Peer A. Honest run and Wrong password replace Peer B’s value with a matching or different classroom value.",
       }));
     }
@@ -352,7 +359,7 @@ export class TabView {
     // in the scratchpads as part of the lesson, so masking the input would be
     // theater. The honest move is to say so and steer real credentials away.
     this.controlsHost.append(
-      el("p", { class: "controls__pw-note", text: "Demo input — anything typed here is shown on screen by design. Use a throwaway phrase, never a real password." }),
+      el("p", { class: "controls__pw-note", id: demoWarningId, text: "Demo input — anything typed here is shown on screen by design. Use a throwaway phrase, never a real password." }),
     );
   }
 
