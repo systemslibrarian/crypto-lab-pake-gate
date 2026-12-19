@@ -95,6 +95,7 @@ export class TabView {
   // changed under it. Drives the "previous result discarded" note; cleared the
   // moment a new run starts.
   private invalidated = false;
+  private runInterrupted = false;
 
   // element handles for partial re-render.
   private stepBtn: HTMLButtonElement | null = null;
@@ -158,6 +159,7 @@ export class TabView {
     this.invalidated = false;
     this.runner = this.freshRunner();
     this.runner.setTamper(this.armedTamper);
+    this.runInterrupted = false;
     this.rerender();
   }
 
@@ -349,11 +351,13 @@ export class TabView {
     const stepper = el("div", { class: "controls__stepper" });
     const stepBtn = button("Step ▸", () => this.doStep(), {
       class: "btn--primary",
-      disabled: !this.runner.hasNext(),
+      disabled: !this.runInterrupted && !this.runner.hasNext(),
       title: "Advance exactly one protocol operation (a wire message or local computation)",
     });
     this.stepBtn = stepBtn;
-    const resetBtn = button("Reset", () => this.reset(true), { id: `${this.protocol}-reset`, class: "btn--ghost" });
+    const resetBtn = button("Reset", () => {
+      try { this.reset(true); } catch { this.resetInterruptedRun(); }
+    }, { id: `${this.protocol}-reset`, class: "btn--ghost" });
     const wireToggle = el("label", { class: "toggle" }, [
       (() => {
         const cb = el("input", { type: "checkbox", id: `${this.protocol}-wire-only`, class: "toggle__cb", "aria-label": "Wire only — hide both peer scratchpads" }) as HTMLInputElement;
@@ -431,8 +435,14 @@ export class TabView {
     // it silently so a first manual step uses the values now visible in the
     // inputs; show the discard notice only when something had actually run.
     if (discardedVisibleState) this.invalidated = true;
-    this.runner = this.freshRunner();
-    this.runner.setTamper(this.armedTamper);
+    try {
+      this.runner = this.freshRunner();
+      this.runner.setTamper(this.armedTamper);
+      this.runInterrupted = false;
+    } catch {
+      this.resetInterruptedRun();
+      return;
+    }
     for (const b of this.controlsHost.querySelectorAll(".btn--launcher")) {
       b.classList.remove("is-active");
     }
@@ -441,13 +451,35 @@ export class TabView {
   }
 
   private doStep(): void {
-    if (!this.readyForPasswordAction() || !this.runner.hasNext()) return;
+    if (!this.readyForPasswordAction() || (!this.runInterrupted && !this.runner.hasNext())) return;
     const stepHadFocus = document.activeElement === this.stepBtn;
     this.invalidated = false;
-    const { card } = this.runner.step();
-    this.addCard(card);
+    try {
+      if (this.runInterrupted) this.runner = this.freshRunner();
+      const { card } = this.runner.step();
+      this.runInterrupted = false;
+      this.addCard(card);
+    } catch {
+      this.resetInterruptedRun();
+      if (stepHadFocus) this.stepBtn?.focus();
+      return;
+    }
     this.rerender();
     if (stepHadFocus) (this.stepBtn?.disabled ? this.resetBtn : this.stepBtn)?.focus();
+  }
+
+  private resetInterruptedRun(): void {
+    this.publisher = null;
+    this.newestIndex = -1;
+    if (this.pulseTimer !== null) window.clearTimeout(this.pulseTimer);
+    this.pulseTimer = null;
+    this.srpClientPasswordOverride = null;
+    this.cards = [];
+    this.aux = "none";
+    this.activeLauncher = null;
+    this.armedTamper = null;
+    this.runInterrupted = true;
+    this.rerender();
   }
 
   private runAll(): void {
@@ -458,6 +490,16 @@ export class TabView {
       const { card } = this.runner.step();
       this.addCard(card);
       if (this.runner.status().kind === "aborted") break;
+    }
+  }
+
+  private runGuided(): void {
+    try {
+      this.runner = this.freshRunner();
+      this.runAll();
+      this.runInterrupted = false;
+    } catch {
+      this.resetInterruptedRun();
     }
   }
 
@@ -485,8 +527,7 @@ export class TabView {
         this.armedTamper = null;
         this.aux = "none";
         this.cards = [];
-        this.runner = this.freshRunner();
-        this.runAll();
+        this.runGuided();
         break;
       }
       case "wrong-password": {
@@ -505,8 +546,7 @@ export class TabView {
         this.armedTamper = null;
         this.aux = "none";
         this.cards = [];
-        this.runner = this.freshRunner();
-        this.runAll();
+        this.runGuided();
         break;
       }
       case "tamper": {
@@ -578,6 +618,12 @@ export class TabView {
   /** Everything except the controls row — safe to run while an input has focus. */
   private renderBody(): void {
     this.renderStatus();
+    if (this.runInterrupted) {
+      for (const host of [this.peerLeftHost, this.peerRightHost, this.wireHost, this.keyHost, this.auxHost, this.tamperHost]) {
+        clear(host);
+      }
+      return;
+    }
     this.renderTamperMenu();
     this.renderPeers();
     renderWirePanel(this.wireHost, this.cards, { rawBytes: false, newestIndex: this.newestIndex });
@@ -594,6 +640,13 @@ export class TabView {
 
   private renderStatus(): void {
     clear(this.statusHost);
+    if (this.runInterrupted) {
+      this.statusHost.append(el("span", {
+        class: "status__expect",
+        text: "Handshake could not finish. No key was confirmed for this attempt. Start the handshake again.",
+      }));
+      return;
+    }
     const st = this.runner.status();
     const next = this.runner.hasNext() ? `Step ${this.runner.nextIndex() + 1} of ${this.runner.totalSteps()} ready.` : "All steps complete.";
     let cls = "status__pill";

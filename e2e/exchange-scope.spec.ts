@@ -107,3 +107,58 @@ test('interrupted SRP registration preserves the earlier credential and offers r
   await honest.press('Enter');
   await expect(panel.locator('.verdict')).toHaveClass(/verdict--ok/);
 });
+
+test('an interrupted ordinary handshake retires the previous SRP result', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 850 });
+  const errors: string[] = [];
+  page.on('pageerror', error => errors.push(error.message));
+  await page.goto('./');
+  const panel = page.getByRole('tabpanel');
+  const honest = panel.getByRole('button', { name: 'Honest run', exact: true });
+  const status = panel.locator('.status');
+  const confirmed = panel.locator('.verdict--ok');
+  const stopNextSample = () => page.evaluate(() => {
+    const original = crypto.getRandomValues;
+    crypto.getRandomValues = function () {
+      crypto.getRandomValues = original;
+      throw new Error('Temporary classroom sampling interruption');
+    };
+  });
+
+  await honest.press('Enter');
+  await expect(confirmed).toBeVisible();
+  await stopNextSample();
+  await honest.press('Enter');
+  await expect(status).toContainText('Handshake could not finish. No key was confirmed for this attempt.');
+  await expect(confirmed).toHaveCount(0);
+  await expect(panel.locator('.wcard')).toHaveCount(0);
+  await expect(honest).toBeFocused();
+  const scan = await new AxeBuilder({ page }).include('.status')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze();
+  expect(scan.violations).toEqual([]);
+
+  await honest.press('Enter');
+  await expect(status).not.toContainText('Handshake could not finish');
+  await expect(confirmed).toBeVisible();
+
+  const wrong = panel.getByRole('button', { name: 'Wrong password', exact: true });
+  const step = panel.getByRole('button', { name: 'Step ▸' });
+  await page.evaluate(() => {
+    const original = crypto.getRandomValues;
+    document.addEventListener('restore-random', () => { crypto.getRandomValues = original; }, { once: true });
+    crypto.getRandomValues = () => { throw new Error('Persistent classroom sampling interruption'); };
+  });
+  await wrong.press('Enter');
+  await expect(status).toContainText('Handshake could not finish');
+  await expect(confirmed).toHaveCount(0);
+  await step.press('Enter');
+  await expect(step).toBeFocused();
+  await expect(confirmed).toHaveCount(0);
+  await page.evaluate(() => document.dispatchEvent(new Event('restore-random')));
+  await wrong.press('Enter');
+  await expect(status).not.toContainText('Handshake could not finish');
+  await expect(confirmed).toHaveCount(0);
+  await honest.press('Enter');
+  await expect(confirmed).toBeVisible();
+  expect(errors).toEqual([]);
+});
