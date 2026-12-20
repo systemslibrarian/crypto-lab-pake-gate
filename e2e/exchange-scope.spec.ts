@@ -108,6 +108,54 @@ test('interrupted SRP registration preserves the earlier credential and offers r
   await expect(panel.locator('.verdict')).toHaveClass(/verdict--ok/);
 });
 
+test('a post-registration setup interruption removes the previous SRP result', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('pageerror', error => errors.push(error.message));
+  await page.setViewportSize({ width: 390, height: 850 });
+  await page.goto('./');
+  const panel = page.getByRole('tabpanel');
+  const register = panel.getByRole('button', { name: 'Register SRP credential' });
+  const honest = panel.getByRole('button', { name: 'Honest run' });
+  const confirmed = panel.locator('.verdict--ok');
+
+  await honest.press('Enter');
+  await expect(confirmed).toBeVisible();
+  await expect(panel.locator('.wcard')).not.toHaveCount(0);
+  const interruptPreparation = () => page.evaluate(() => {
+    const original = crypto.getRandomValues;
+    crypto.getRandomValues = function (bytes) {
+      if (bytes?.byteLength === 48) {
+        crypto.getRandomValues = original;
+        throw new Error('Simulated interruption after the registration salt');
+      }
+      return Reflect.apply(original, crypto, [bytes]);
+    };
+  });
+
+  await interruptPreparation();
+  await register.press('Enter');
+  await expect(panel.locator('#srp6a-registration-status')).toContainText('The new SRP credential was registered');
+  await expect(panel.locator('#srp6a-registration-status')).toContainText('No key is confirmed');
+  await expect(confirmed).toHaveCount(0);
+  await expect(panel.locator('.wcard')).toHaveCount(0);
+  await expect(register).toBeFocused();
+  expect(errors).toEqual([]);
+
+  await honest.press('Enter');
+  await expect(confirmed).toBeVisible();
+  await expect(panel.locator('#srp6a-registration-status')).toHaveCount(0);
+
+  const password = panel.getByRole('textbox', { name: 'Client password' });
+  await password.fill('a different classroom credential');
+  await interruptPreparation();
+  await register.press('Enter');
+  await expect(panel.locator('#srp6a-registration-status')).toContainText('The new SRP credential was registered');
+  await honest.press('Enter');
+  await expect(confirmed).toBeVisible();
+  await expect(password).toHaveValue('a different classroom credential');
+  expect(errors).toEqual([]);
+});
+
 test('an interrupted ordinary handshake retires the previous SRP result', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 850 });
   const errors: string[] = [];

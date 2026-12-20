@@ -279,7 +279,16 @@ export class TabView {
         }
         this.srpRecord = record;
         this.srpRegisteredPw = password;
-        this.reset(true);
+        try {
+          this.reset(true);
+        } catch {
+          this.resetInterruptedRun();
+          this.statusHost.replaceChildren(el("span", {
+            id: "srp6a-registration-status",
+            class: "status__expect",
+            text: "The new SRP credential was registered, but the next handshake could not be prepared. No key is confirmed. Start the handshake again.",
+          }));
+        }
       }, { id: `${this.protocol}-register`, class: "btn--secondary", title: "One-time: derive and store the verifier record" });
       fields.append(el("div", { class: "field field--action" }, [reg]));
     } else {
