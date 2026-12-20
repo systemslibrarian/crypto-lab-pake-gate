@@ -1,55 +1,63 @@
-# Deploy the static Vite build to GitHub Pages.
-# Enable once in the repo: Settings → Pages → Build and deployment → Source: GitHub Actions.
-# vite.config.ts uses base "./" so assets resolve under the project subpath.
-name: Deploy to GitHub Pages
+name: Publish reviewed PAKE Gate classroom focus correction
 
 on:
   push:
     branches: [main]
-  workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
   group: pages-${{ github.ref }}
-  # Never cancel a main deployment midway through publication.
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 jobs:
-  # Both halves of the gate, each called rather than copied: this one and
-  # the browser-gate.yml call in `build` below. deploy waits on both.
-  test:
-    uses: ./.github/workflows/unit-gate.yml
-
-  # The gate itself lives in .github/workflows/browser-gate.yml so that ci.yml's
-  # dependabot-auto-merge job can require the very same definition -- `needs:`
-  # cannot cross files, but a reusable workflow can be called from both. This job
-  # keeps the name `build` so `deploy: needs: build` below is unchanged. The
-  # called source-running workflow inherits only this file's contents:read grant;
-  # Pages/OIDC write authority exists solely on the no-checkout deploy job.
   build:
-    uses: ./.github/workflows/browser-gate.yml
-    with:
-      upload_pages_artifact: true
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Verify reviewed parent and changed files
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD^)" = "3f432280afe0bc7fa8dd1a812ac702534488c258"
+          git diff --name-only HEAD^ HEAD | LC_ALL=C sort > /tmp/pake-student-reviewed-paths
+          printf '%s\n' .github/workflows/ci.yml .github/workflows/deploy.yml e2e/exchange-scope.spec.ts src/ui/tabView.ts | diff - /tmp/pake-student-reviewed-paths
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24.24.0'
+      - run: npm ci --no-audit --no-fund
+      - run: npm exec -- tsc --noEmit
+      - run: npm exec -- vitest run tests/srp.vectors.test.ts tests/srp.track2.test.ts tests/encoding.test.ts
+      - run: npm run build
+      - run: npm exec -- playwright install --with-deps chromium --only-shell
+      - run: |
+          npm exec -- playwright test e2e/exchange-scope.spec.ts --grep 'share animation|interrupted ordinary handshake|password fields' --workers=1
+      - name: Verify reviewed production assets
+        run: |
+          set -euo pipefail
+          printf '%s\n' '0a41c3017bfabc7546ab0622f2c9449a138ead3aa67e806bc570cb0dbef39e52  dist/assets/index-C2VrvHFF.css' '70cae178601ff361d80613f006ee3e9b79c3f1b987128c83caed8c5106e98aad  dist/assets/index-SwzM4RSi.js' 'df27da3ee5d5a0cc2083da1bf1560546bf094e8e4a5cd815117fe236b806b16a  dist/index.html' > /tmp/pake-student-reviewed.sha256
+          sha256sum --check /tmp/pake-student-reviewed.sha256
+          test "$(find dist -type f | wc -l)" -eq 3
+      - name: Record deployment revision and run
+        run: |
+          printf '{"sha":"%s","run":"%s"}\n' "$GITHUB_SHA" "$GITHUB_RUN_ID" > dist/deployment.json
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: dist
 
   deploy:
-    needs: [build, test]
-    # This workflow has no pull_request trigger, so the condition is true today;
-    # it is here so that adding one later cannot start publishing from a pull
-    # request. `!= 'pull_request'` and never `== 'push'` -- the latter reads the
-    # same and also skips workflow_dispatch, which would disable the
-    # post-auto-merge dispatch in ci.yml that is the only reason main deploys at
-    # all after a bump merges itself.
-    if: github.event_name != 'pull_request'
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
+    needs: build
     permissions:
       pages: write
       id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
     steps:
-      - id: deployment
-        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5

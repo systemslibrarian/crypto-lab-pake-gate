@@ -404,12 +404,15 @@ export class TabView {
   private markPublished(card: WireCard): void {
     this.newestIndex = this.cards.indexOf(card);
     this.publisher = card.msg.from;
+    const senderPanel = this.publisher === "client" || this.publisher === "A"
+      ? this.peerLeftHost
+      : this.peerRightHost;
     if (this.pulseTimer !== null) window.clearTimeout(this.pulseTimer);
     this.pulseTimer = window.setTimeout(() => {
       this.publisher = null;
       this.pulseTimer = null;
-      // Re-render only the peer panels to drop the pulse class.
-      this.renderPeers();
+      // Remove the animation without replacing the focused glossary or scratchpad controls.
+      senderPanel.querySelector(".scratch--stayed")?.classList.remove("scratch--stayed");
     }, 1400);
   }
 

@@ -210,3 +210,23 @@ test('an interrupted ordinary handshake retires the previous SRP result', async 
   await expect(confirmed).toBeVisible();
   expect(errors).toEqual([]);
 });
+
+test('the SRP share animation ends while the keyboard glossary stays focused', async ({ page }) => {
+  await page.clock.install();
+  await page.goto('./');
+  const panel = page.getByRole('tabpanel');
+  await panel.getByRole('button', { name: 'Step ▸' }).press('Enter');
+  const client = panel.locator('.split__peer').first();
+  const glossary = client.getByRole('note', { name: /my private nonce/i });
+  await glossary.focus();
+  await expect(glossary).toBeFocused();
+  await expect(client.locator('.scratch--stayed')).toHaveCount(1);
+
+  await page.clock.runFor(1400);
+  await expect(client.locator('.scratch--stayed')).toHaveCount(0);
+  await expect(glossary).toBeFocused();
+  await expect(glossary.getByRole('tooltip')).toBeVisible();
+  const scan = await new AxeBuilder({ page }).include('.split__peer')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze();
+  expect(scan.violations).toEqual([]);
+});
