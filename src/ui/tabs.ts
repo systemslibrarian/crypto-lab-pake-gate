@@ -176,7 +176,7 @@ export function mountApp(root: HTMLElement): void {
   app.append(
     el("section", { class: "seam" }, [
       el("h2", { class: "seam__title", text: "The post-quantum seam" }),
-      el("p", { class: "seam__text", text: "These four runnable PAKEs use classical group arithmetic. Quantum computers already exist, but undermining these groups at real key sizes would require a much larger, fault-tolerant machine. Post-quantum PAKE research takes several approaches: some combine a KEM with a password-based EKE-style step; others build the exchange directly from lattice problems or use lattice-based proof machinery. A post-quantum KEM alone is not a PAKE. The KEM + password interface reserved in this code supports only one proposed design family and is not implemented." }),
+      el("p", { class: "seam__text", text: "These four runnable PAKEs use classical group arithmetic. Quantum computers already exist. A fault-tolerant machine can still be too small or slow to undermine these groups at real key sizes. That practical capability would mark Q-Day for the affected protocol. Post-quantum PAKE research takes several approaches: some combine a KEM with a password-based EKE-style step; others build the exchange directly from lattice problems or use lattice-based proof machinery. A post-quantum KEM alone is not a PAKE. The KEM + password interface reserved in this code supports only one proposed design family and is not implemented." }),
       el("div", { class: "taxonomy__scroll", tabindex: "0", role: "region", "aria-label": "Post-quantum PAKE research families (scrollable)" }, [
         el("table", { class: "matrix" }, [
           el("caption", { text: "Research families, not standardized or implemented PAKEs in this lab" }),
