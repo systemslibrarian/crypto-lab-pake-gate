@@ -6,7 +6,7 @@
   "description": "SRP-6a, J-PAKE, CPace, and Dragonfly (RFC 7664) side by side \u2014 a live tour of the PAKE family.",
   "scripts": {
     "dev": "vite",
-    "build": "tsc && vite build",
+    "build": "npm run reading:check && tsc && vite build",
     "preview": "vite preview",
     "test": "vitest run",
     "test:full": "vitest run",
@@ -20,7 +20,9 @@
     "test:claims": "playwright test e2e/claims.spec.ts",
     "test:lint": "node --test tests/lint-config.node.mjs",
     "test:workflow": "node --test tests/workflow-controls.node.mjs",
-    "test:mutations": "node scripts/claim-mutations.mjs"
+    "test:mutations": "node scripts/claim-mutations.mjs",
+    "reading:write": "node scripts/reading-sync.mjs write",
+    "reading:check": "node scripts/reading-sync.mjs check"
   },
   "dependencies": {
     "@noble/curves": "^2.4.0",

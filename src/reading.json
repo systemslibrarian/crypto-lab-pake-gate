@@ -1,0 +1,34 @@
+[
+  {
+    "doi": "10.17487/RFC5054",
+    "citation": "D. Taylor, T. Wu, N. Mavrogiannopoulos, T. Perrin. Using the Secure Remote Password (SRP) Protocol for TLS Authentication. RFC 5054, 2007.",
+    "catalogId": null,
+    "checkedUtc": "2026-12-21",
+    "label": "SRP reference profile",
+    "note": "The published TLS-SRP profile for comparison with the lab’s separately identified stand-alone profile."
+  },
+  {
+    "doi": "10.17487/RFC8236",
+    "citation": "F. Hao (ed.). J-PAKE: Password-Authenticated Key Exchange by Juggling. RFC 8236, 2017.",
+    "catalogId": null,
+    "checkedUtc": "2026-12-21",
+    "label": "J-PAKE specification",
+    "note": "The published J-PAKE protocol specification, with its editor attribution."
+  },
+  {
+    "doi": "10.17487/RFC7664",
+    "citation": "D. Harkins (ed.). Dragonfly Key Exchange. RFC 7664, 2015.",
+    "catalogId": null,
+    "checkedUtc": "2026-12-21",
+    "label": "Dragonfly specification",
+    "note": "The published Dragonfly protocol reference, with its editor attribution."
+  },
+  {
+    "citation": "D. Bourdrez, H. Krawczyk, K. Lewi, C. A. Wood. The OPAQUE Augmented Password-Authenticated Key Exchange (aPAKE) Protocol. RFC 9807, 2025.",
+    "doi": "10.17487/RFC9807",
+    "catalogId": "CL19000",
+    "checkedUtc": "2026-12-21",
+    "label": "OPAQUE comparison",
+    "note": "The protocol specification for the separate OPAQUE comparison entry."
+  }
+]

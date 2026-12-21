@@ -128,3 +128,16 @@ below 640px.
 
 *Part of the Crypto Lab suite. This build produces the demo logic, UI, and content; a separate
 standardization pass owns the shared header and footer.*
+
+## Further reading
+
+<!-- BEGIN GENERATED FURTHER READING -->
+
+- **SRP reference profile.** D. Taylor, T. Wu, N. Mavrogiannopoulos, T. Perrin. Using the Secure Remote Password (SRP) Protocol for TLS Authentication. RFC 5054, 2007. [doi:10.17487/RFC5054](https://doi.org/10.17487/RFC5054). The published TLS-SRP profile for comparison with the lab’s separately identified stand-alone profile.
+- **J-PAKE specification.** F. Hao (ed.). J-PAKE: Password-Authenticated Key Exchange by Juggling. RFC 8236, 2017. [doi:10.17487/RFC8236](https://doi.org/10.17487/RFC8236). The published J-PAKE protocol specification, with its editor attribution.
+- **Dragonfly specification.** D. Harkins (ed.). Dragonfly Key Exchange. RFC 7664, 2015. [doi:10.17487/RFC7664](https://doi.org/10.17487/RFC7664). The published Dragonfly protocol reference, with its editor attribution.
+- **OPAQUE comparison.** D. Bourdrez, H. Krawczyk, K. Lewi, C. A. Wood. The OPAQUE Augmented Password-Authenticated Key Exchange (aPAKE) Protocol. RFC 9807, 2025. [doi:10.17487/RFC9807](https://doi.org/10.17487/RFC9807). The protocol specification for the separate OPAQUE comparison entry.
+
+<!-- END GENERATED FURTHER READING -->
+
+The page and this list share `src/reading.json`. Run `npm run reading:write` in the application directory after editing it; the build runs `npm run reading:check`. [The verification record](docs/doi-verification.json) records bibliographic metadata and editions. Existing cryptographic code and dated research claims are unchanged.

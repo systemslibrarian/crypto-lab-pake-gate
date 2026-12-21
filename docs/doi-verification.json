@@ -1,0 +1,79 @@
+{
+  "checkedUtc": "2026-12-21T14:08:47.137464+00:00",
+  "scope": "Bibliographic DOI, author and edition checks for defining constructions and secure-implementation standards. No changes to cryptographic algorithms, attack exercises, hardness estimates or existing research claims; rollout acceptance states unchanged.",
+  "records": [
+    {
+      "doi": "10.17487/RFC5054",
+      "crossrefDoi": "10.17487/rfc5054",
+      "title": "Using the Secure Remote Password (SRP) Protocol for TLS Authentication",
+      "authors": [
+        "D. Taylor",
+        "T. Wu",
+        "N. Mavrogiannopoulos",
+        "T. Perrin"
+      ],
+      "editors": [],
+      "year": 2007,
+      "publisher": "RFC Editor",
+      "officialSource": "https://www.rfc-editor.org/info/rfc5054",
+      "crossrefSource": "https://api.crossref.org/works/10.17487/RFC5054",
+      "primaryMetadataSource": "https://www.rfc-editor.org/rfc/rfc5054.txt",
+      "catalogId": null,
+      "catalogIdentityStatus": "Unresolved after bounded exact-DOI and title searches; no identity assigned. Related cryptanalysis papers are different publications.",
+      "citation": "D. Taylor, T. Wu, N. Mavrogiannopoulos, T. Perrin. Using the Secure Remote Password (SRP) Protocol for TLS Authentication. RFC 5054, 2007."
+    },
+    {
+      "doi": "10.17487/RFC8236",
+      "crossrefDoi": "10.17487/rfc8236",
+      "title": "J-PAKE: Password-Authenticated Key Exchange by Juggling",
+      "authors": [],
+      "editors": [
+        "F. Hao"
+      ],
+      "year": 2017,
+      "publisher": "RFC Editor",
+      "officialSource": "https://www.rfc-editor.org/info/rfc8236",
+      "crossrefSource": "https://api.crossref.org/works/10.17487/RFC8236",
+      "primaryMetadataSource": "https://www.rfc-editor.org/rfc/rfc8236.txt",
+      "catalogId": null,
+      "catalogIdentityStatus": "Unresolved after bounded exact-DOI and title searches; no identity assigned. Related cryptanalysis papers are different publications.",
+      "citation": "F. Hao (ed.). J-PAKE: Password-Authenticated Key Exchange by Juggling. RFC 8236, 2017."
+    },
+    {
+      "doi": "10.17487/RFC7664",
+      "crossrefDoi": "10.17487/rfc7664",
+      "title": "Dragonfly Key Exchange",
+      "authors": [],
+      "editors": [
+        "D. Harkins"
+      ],
+      "year": 2015,
+      "publisher": "RFC Editor",
+      "officialSource": "https://www.rfc-editor.org/info/rfc7664",
+      "crossrefSource": "https://api.crossref.org/works/10.17487/RFC7664",
+      "primaryMetadataSource": "https://www.rfc-editor.org/rfc/rfc7664.txt",
+      "catalogId": null,
+      "catalogIdentityStatus": "Unresolved after bounded exact-DOI and title searches; no identity assigned. Related cryptanalysis papers are different publications.",
+      "citation": "D. Harkins (ed.). Dragonfly Key Exchange. RFC 7664, 2015."
+    },
+    {
+      "doi": "10.17487/RFC9807",
+      "crossrefDoi": "10.17487/rfc9807",
+      "title": "The OPAQUE Augmented Password-Authenticated Key Exchange (aPAKE) Protocol",
+      "authors": [
+        "D. Bourdrez",
+        "H. Krawczyk",
+        "K. Lewi",
+        "C. A. Wood"
+      ],
+      "year": 2025,
+      "publisher": "RFC Editor",
+      "officialSource": "https://www.rfc-editor.org/info/rfc9807",
+      "crossrefSource": "https://api.crossref.org/works/10.17487/RFC9807",
+      "primaryMetadataSource": "https://www.rfc-editor.org/rfc/rfc9807.txt",
+      "catalogId": "CL19000",
+      "catalogRowAtCheck": 44033,
+      "citation": "D. Bourdrez, H. Krawczyk, K. Lewi, C. A. Wood. The OPAQUE Augmented Password-Authenticated Key Exchange (aPAKE) Protocol. RFC 9807, 2025."
+    }
+  ]
+}
