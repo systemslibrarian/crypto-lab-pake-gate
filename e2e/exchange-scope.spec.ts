@@ -101,11 +101,16 @@ test('interrupted SRP registration preserves the earlier credential and offers r
 
   await password.fill('second classroom e\u0301');
   await register.press('Enter');
-  await expect(status).toHaveCount(0);
+  await expect(status).toContainText('SRP credential registered. The handshake is ready. No key is confirmed yet.');
+  await expect(status.locator('..')).toHaveAttribute('role', 'status');
+  await expect(panel.locator('.verdict--ok')).toHaveCount(0);
+  await expect(panel.locator('.wcard')).toHaveCount(0);
   await expect(register).toBeFocused();
   await password.fill('second classroom é');
   await honest.press('Enter');
   await expect(panel.locator('.verdict')).toHaveClass(/verdict--ok/);
+  await expect(status).toHaveCount(0);
+  await expect(password).toHaveValue('second classroom é');
 });
 
 test('a post-registration setup interruption removes the previous SRP result', async ({ page }) => {

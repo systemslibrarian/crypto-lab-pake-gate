@@ -281,6 +281,11 @@ export class TabView {
         this.srpRegisteredPw = password;
         try {
           this.reset(true);
+          this.statusHost.append(el("span", {
+            id: "srp6a-registration-status",
+            class: "status__expect",
+            text: "SRP credential registered. The handshake is ready. No key is confirmed yet.",
+          }));
         } catch {
           this.resetInterruptedRun();
           this.statusHost.replaceChildren(el("span", {
