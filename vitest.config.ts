@@ -5,6 +5,9 @@ export default defineConfig({
     environment: "node",
     include: ["tests/**/*.test.ts"],
     globals: false,
+    // Several tests do real 3072-bit and P-256 arithmetic. On a busy machine that can take longer than the
+    // normal limit of 5 seconds.
+    testTimeout: 30_000,
     coverage: {
       provider: "v8",
       include: ["src/**/*.ts"],

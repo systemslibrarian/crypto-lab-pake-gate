@@ -1,13 +1,17 @@
 // The four-tab surface (SRP-6a · J-PAKE · CPace · Dragonfly). Tabs become a
 // scrollable/segmented control below 640px. Each tab lazily builds its TabView once.
+// The fifth and last tab is the student Challenge. Its panel is mounted once, the first
+// time it opens, and it is only hidden afterwards, so a student's program is never lost.
 
 import { el } from "./dom.ts";
 import type { ProtocolId } from "./model.ts";
 import { TabView } from "./tabView.ts";
 import { renderTaxonomyPanel } from "./taxonomyPanel.ts";
 
+type TabId = ProtocolId | "challenge";
+
 interface TabDef {
-  readonly id: ProtocolId;
+  readonly id: TabId;
   readonly label: string;
 }
 
@@ -16,9 +20,20 @@ const TABS: TabDef[] = [
   { id: "jpake", label: "J-PAKE" },
   { id: "cpace", label: "CPace" },
   { id: "dragonfly", label: "Dragonfly" },
+  { id: "challenge", label: "Challenge" },
 ];
 
-export function mountApp(root: HTMLElement): void {
+/** The Challenge link and two older names for it. A shared program (#share=…) opens the tab as well. */
+const CHALLENGE_HASHES = ["#challenge", "#student-adversary", "#attack-challenge"];
+const isShareLink = (): boolean => location.hash.startsWith("#share=");
+const isChallengeLink = (): boolean => isShareLink() || CHALLENGE_HASHES.includes(location.hash);
+
+export interface AppOptions {
+  /** Fills the Challenge panel. It is called once, when the Challenge tab opens for the first time. */
+  readonly mountChallenge?: (panel: HTMLElement) => void;
+}
+
+export function mountApp(root: HTMLElement, options: AppOptions = {}): void {
   const app = el("div", { class: "app" });
 
   const intro = el("section", { class: "intro" }, [
@@ -38,6 +53,9 @@ export function mountApp(root: HTMLElement): void {
           text: "A PAKE does more than hash and send a password. A passive transcript does not give an eavesdropper a direct offline password test. A server breach is different: a stolen SRP verifier supports per-user offline password guessing and can let someone impersonate the server to that user. A balanced PAKE has no separate server verifier. It still depends on protecting the shared password. Compare that difference below before choosing a design.",
         }),
       ]),
+    ]),
+    el("aside", { class: "challenge-callout", "aria-label": "Student challenge" }, [
+      el("a", { href: "#challenge", text: "🎯 Challenge — write your own attack in Python and measure it →" }),
     ]),
     el("p", { class: "intro__how" }, [
       el("strong", { text: "Start here: " }),
@@ -63,7 +81,7 @@ export function mountApp(root: HTMLElement): void {
   ]);
   app.append(intro);
 
-  const tablist = el("div", { class: "tabs", role: "tablist", "aria-label": "PAKE protocols" });
+  const tablist = el("div", { class: "tabs", role: "tablist", "aria-label": "PAKE protocols and Challenge" });
   const panelHost = el("div", { class: "tabs__panels" });
   // Guided default: only the first protocol (SRP-6a) is available. The other three
   // stay gated behind a "Go deeper" reveal so a newcomer meets one handshake, not
@@ -78,12 +96,14 @@ export function mountApp(root: HTMLElement): void {
   app.append(tablist, gateNote, panelHost);
 
   const views = new Map<ProtocolId, TabView>();
-  const buttons = new Map<ProtocolId, HTMLButtonElement>();
-  const panels = new Map<ProtocolId, HTMLElement>();
+  const buttons = new Map<TabId, HTMLButtonElement>();
+  const panels = new Map<TabId, HTMLElement>();
   let selectedPanel: HTMLElement | undefined;
   let unlocked = false;
+  const challenge = el("div", { id: "challenge" });
+  let challengeMounted = false;
 
-  const GATED: ProtocolId[] = ["jpake", "cpace", "dragonfly"];
+  const GATED: TabId[] = ["jpake", "cpace", "dragonfly"];
 
   const applyGate = (): void => {
     for (const id of GATED) {
@@ -93,7 +113,7 @@ export function mountApp(root: HTMLElement): void {
       btn.setAttribute("aria-disabled", String(!unlocked));
       btn.title = unlocked ? "" : "Press “Go deeper” in the SRP-6a tab to unlock the other protocols";
     }
-    gateNote.hidden = unlocked;
+    gateNote.hidden = unlocked || selectedPanel === panels.get("challenge");
   };
 
   const unlock = (): void => {
@@ -102,13 +122,34 @@ export function mountApp(root: HTMLElement): void {
     applyGate();
   };
 
-  const select = (id: ProtocolId): void => {
+  const hideSelectedPanel = (): void => {
+    if (!selectedPanel) return;
+    selectedPanel.hidden = true;
+    // The Challenge stays in the page: taking it out would stop Python and lose the program.
+    if (selectedPanel !== panels.get("challenge")) selectedPanel.replaceChildren();
+  };
+
+  const showChallenge = (): void => {
+    hideSelectedPanel();
+    selectedPanel = panels.get("challenge")!;
+    selectedPanel.hidden = false;
+    applyGate();
+    if (challengeMounted) return;
+    challengeMounted = true;
+    options.mountChallenge?.(challenge);
+  };
+
+  const select = (id: TabId): void => {
     if (!unlocked && GATED.includes(id)) return; // gated: ignore
     for (const [pid, btn] of buttons) {
       const on = pid === id;
       btn.classList.toggle("is-active", on);
       btn.setAttribute("aria-selected", String(on));
       btn.tabIndex = on ? 0 : -1;
+    }
+    if (id === "challenge") {
+      if (selectedPanel !== panels.get(id)) showChallenge();
+      return;
     }
     let view = views.get(id);
     if (!view) {
@@ -120,14 +161,35 @@ export function mountApp(root: HTMLElement): void {
     }
     const panel = panels.get(id)!;
     if (selectedPanel !== panel) {
-      if (selectedPanel) {
-        selectedPanel.hidden = true;
-        selectedPanel.replaceChildren();
-      }
+      hideSelectedPanel();
       panel.append(view.root);
       panel.hidden = false;
       selectedPanel = panel;
+      applyGate();
     }
+  };
+
+  /** Open a tab by hand. The Challenge puts #challenge into the address, and any other tab takes it out. */
+  const openTab = (id: TabId): void => {
+    select(id);
+    const plain = `${location.pathname}${location.search}`;
+    if (id === "challenge") {
+      if (location.hash !== "#challenge") history.replaceState(null, "", `${plain}#challenge`);
+    } else if (isChallengeLink()) {
+      history.replaceState(null, "", plain);
+    }
+  };
+
+  /** Open the Challenge when the address asks for it. The older names become #challenge. */
+  const openFromAddress = (): boolean => {
+    if (!isChallengeLink()) return false;
+    if (!isShareLink() && location.hash !== "#challenge") {
+      history.replaceState(null, "", `${location.pathname}${location.search}#challenge`);
+    }
+    select("challenge");
+    // The panel scrolls to itself for a share link.
+    if (!isShareLink()) requestAnimationFrame(() => challenge.scrollIntoView({ block: "start" }));
+    return true;
   };
 
   TABS.forEach((t, i) => {
@@ -140,9 +202,15 @@ export function mountApp(root: HTMLElement): void {
       "aria-controls": `panel-${t.id}`,
       tabindex: "-1",
     }, [t.label]) as HTMLButtonElement;
-    btn.addEventListener("click", () => select(t.id));
+    btn.addEventListener("click", () => openTab(t.id));
     btn.addEventListener("keydown", (e) => {
-      if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
+      if (e.key === "Home" || e.key === "End") {
+        // The first and the last tab are never locked.
+        e.preventDefault();
+        const next = TABS[e.key === "Home" ? 0 : TABS.length - 1]!;
+        buttons.get(next.id)?.focus();
+        openTab(next.id);
+      } else if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
         e.preventDefault();
         const dir = e.key === "ArrowRight" ? 1 : -1;
         // Skip gated tabs while locked.
@@ -153,7 +221,7 @@ export function mountApp(root: HTMLElement): void {
           next = TABS[(i + dir * step + TABS.length * step) % TABS.length]!;
         }
         buttons.get(next.id)?.focus();
-        select(next.id);
+        openTab(next.id);
       }
     });
     buttons.set(t.id, btn);
@@ -165,6 +233,7 @@ export function mountApp(root: HTMLElement): void {
       tabindex: "0",
       hidden: true,
     });
+    if (t.id === "challenge") panel.append(challenge);
     panels.set(t.id, panel);
     panelHost.append(panel);
   });
@@ -204,5 +273,6 @@ export function mountApp(root: HTMLElement): void {
   );
 
   root.replaceChildren(app);
-  select("srp6a");
+  if (!openFromAddress()) select("srp6a");
+  window.addEventListener("hashchange", openFromAddress);
 }

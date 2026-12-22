@@ -688,6 +688,58 @@ body {
 .wire__caption { font-size: 0.82rem; margin-bottom: 0.55rem; color: var(--ink); }
 .wire__caption-sub { color: var(--ink-soft); }
 
+/* --- Student Challenge (the shared panel brings its own stylesheet) --- */
+/* The shared stylesheet draws the callout, the two badges and the focus ring with --accent.
+   The raw accent is too light for them on the light theme, so they use the darker one. */
+.challenge-callout, #challenge { --accent: var(--accent-strong); }
+.intro .challenge-callout {
+  margin: 0 0 1.25rem;
+  padding: 0.7rem 1rem;
+  border-radius: var(--radius);
+  background: var(--panel);
+}
+.intro .challenge-callout a { font-weight: 700; }
+#challenge {
+  /* The shared panel reads these names. They point at this lab's own colours. */
+  --student-accent: var(--accent-strong);
+  --student-accent-hover: var(--accent-strong);
+  --student-accent-ink: var(--bg);
+  --student-bg: var(--bg);
+  --student-bg-raised: var(--panel-2);
+  --student-surface: var(--panel);
+  --student-surface-2: var(--panel-2);
+  --student-surface-3: var(--panel-2);
+  --student-border: var(--line);
+  --student-border-strong: var(--control-line);
+  --student-text: var(--ink);
+  --student-text-dim: var(--ink);
+  --student-text-muted: var(--ink-soft);
+  --student-neutral: var(--ink);
+  --student-neutral-bg: var(--panel-2);
+  --student-ok: var(--ok);
+  --student-ok-bg: var(--ok-bg);
+  --student-ok-ink: var(--ink);
+  --student-warning: var(--amber);
+  --student-warning-bg: var(--amber-bg);
+  --student-alarm: var(--alarm);
+  --student-alarm-bg: var(--alarm-bg);
+  --student-alarm-ink: var(--ink);
+  --student-mono: var(--mono);
+  --student-display: var(--sans);
+  padding: clamp(0.75rem, 2vw, 1.25rem);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  /* The sticky site bar must not cover the title when a link opens the panel. */
+  scroll-margin-top: 5rem;
+}
+/* The notes on the card stand close together, like the rest of the card. */
+#challenge .student-card > p { margin: 0; }
+/* A program must look exactly as it is typed: no box around a line, and no ligature that
+   draws -> or == as one sign. A value in the record of the last game has no box either. */
+#challenge pre code { padding: 0; border: 0; background: none; font-size: inherit; }
+#challenge .student-query code { padding: 0; border: 0; background: none; border-radius: 0; }
+#challenge, #challenge :is(#student-code, input, select, pre, code) { font-variant-ligatures: none; }
+
 #further-reading, #further-reading * { box-sizing: border-box; }
 #further-reading {
   width: calc(100% - 2rem);

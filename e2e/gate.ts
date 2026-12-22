@@ -256,7 +256,11 @@ export async function boot(page: Page, theme: 'dark' | 'light'): Promise<void> {
   // named failure naming the locator.
   page.setDefaultTimeout(20_000);
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.addInitScript((t) => localStorage.setItem('theme', t), theme);
+  await page.addInitScript((t) => {
+    // The Challenge runs Python in a sandboxed frame without storage. Only the page has a theme.
+    if (window.top !== window) return;
+    localStorage.setItem('theme', t);
+  }, theme);
   /* Not page.goto: a suite that navigates and starts asserting cannot
    * tell this lab's server from anyone else's. See e2e/identity.ts.
    * This lab is served from the ROOT, so there is no /crypto-lab-<slug>/ in
@@ -281,6 +285,11 @@ export async function boot(page: Page, theme: 'dark' | 'light'): Promise<void> {
     await expect(page.locator(`#tab-${id}`)).toHaveAttribute('aria-selected', 'false');
   }
   await expect(page.locator('.tabs__gate')).toBeVisible();
+  // The Challenge is the last tab. It is never locked, and it is filled when it opens for the first time.
+  await expect(page.getByRole('tab')).toHaveCount(5);
+  await expect(page.locator('#tab-challenge')).toBeEnabled();
+  await expect(page.locator('#panel-challenge')).toBeHidden();
+  await expect(page.locator('#challenge')).toBeEmpty();
 
   // Only the two guided launchers exist; the other four are not in the DOM.
   await expect(page.locator('.btn--launcher')).toHaveCount(2);
@@ -793,6 +802,25 @@ export async function driveAllStates(page: Page, theme: string): Promise<void> {
 
     await drivePanels(page, scanAt, id);
   }
+
+  // ── Challenge ────────────────────────────────────────────────────────────
+  // Every folded part open, once with a finished batch and once with a run that
+  // stopped on an error.
+  await page.locator('#tab-challenge').click();
+  await expect(page.locator('#tab-challenge')).toHaveAttribute('aria-selected', 'true');
+  await expect(page.locator('#student-code')).toBeVisible();
+  await scanAt('Challenge opened, starter loaded, nothing run');
+  for (const summary of await page.locator('#challenge summary:visible').all()) await summary.click();
+  await page.locator('#student-load-worked').click();
+  await page.locator('#student-run').click();
+  await expect(page.locator('#student-state')).toHaveAttribute('data-state', 'complete', { timeout: 120_000 });
+  await expect(page.locator('#student-wins')).toHaveText('10');
+  await scanAt('Challenge: ten games won by the worked attack, every disclosure open');
+
+  await page.locator('#student-code').fill('def recover(oracle) -> list[str]:\n    raise RuntimeError("stopped on purpose")\n');
+  await page.locator('#student-run').click();
+  await expect(page.locator('#student-state')).toHaveAttribute('data-state', 'error', { timeout: 120_000 });
+  await scanAt('Challenge: a run that stopped on an error');
 }
 
 /**

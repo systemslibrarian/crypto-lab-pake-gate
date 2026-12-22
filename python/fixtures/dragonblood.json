@@ -1,0 +1,69 @@
+{
+  "source": "Values made for this Challenge. RFC 7664 publishes no test vectors. The profile is the one that src/pake/dragonfly.ts states: length-prefixed addresses, larger one first, then the password and a one-byte counter; SHA-256; KDF in counter mode with HMAC-SHA-256 (NIST SP 800-108), label Dragonfly-PAKE-Gate-PE-v1, 320 bits; x = (KDF output mod (p - 1)) + 1 on P-256.",
+  "computed_with": "Python package cryptography 51.0.1 with OpenSSL 4.1.1 1 Dec 2026: SHA-256, KBKDFHMAC, and the decision whether 02 || x is a point of P-256. Neither the lab's code nor the kit's code was used.",
+  "game": {
+    "target_address": "02:9a:4f:03:c1:7e",
+    "password": "rusty-hammer",
+    "steps": [
+      {
+        "address": "02:00:00:00:00:00",
+        "count": 2,
+        "candidates_left": ["misty-bicycle", "snowy-leaf", "rusty-hammer", "sandy-button", "maple-saddle", "modern-kite", "jade-jacket", "crystal-apple", "smooth-canoe", "ginger-cello", "river-market", "coral-broom", "candy-bakery", "bronze-sailor", "ivory-giraffe", "citrus-banjo", "icy-cabin", "lemon-harp", "marble-ladder"]
+      },
+      {
+        "address": "02:00:00:00:00:01",
+        "count": 1,
+        "candidates_left": ["misty-bicycle", "snowy-leaf", "rusty-hammer", "maple-saddle", "smooth-canoe", "river-market", "citrus-banjo", "icy-cabin", "marble-ladder"]
+      },
+      {
+        "address": "02:00:00:00:00:02",
+        "count": 1,
+        "candidates_left": ["rusty-hammer", "citrus-banjo"]
+      },
+      {
+        "address": "02:00:00:00:00:03",
+        "count": 2,
+        "candidates_left": ["rusty-hammer"]
+      },
+      {
+        "address": "02:00:00:00:00:04",
+        "count": 2,
+        "candidates_left": ["rusty-hammer"]
+      },
+      {
+        "address": "02:00:00:00:00:05",
+        "count": 1,
+        "candidates_left": ["rusty-hammer"]
+      }
+    ],
+    "note": "candidates_left lists the candidates that fit every count so far"
+  },
+  "counts_for_every_candidate": {
+    "note": "one count for each password of wordlist.txt, in the order of the file, for the target 02:9a:4f:03:c1:7e",
+    "table": {
+      "02:00:00:00:00:00": [1, 2, 1, 1, 3, 1, 3, 2, 1, 3, 3, 1, 3, 1, 1, 2, 2, 1, 3, 2, 1, 1, 1, 4, 2, 2, 2, 7, 1, 1, 3, 1, 1, 3, 4, 4, 1, 1, 1, 3, 1, 2, 5, 1, 1, 2, 1, 1, 1, 1, 3, 2, 3, 4, 1, 1, 1, 2, 2, 1, 1, 1, 1, 3, 1, 1, 4, 1, 1, 1, 2, 1, 4, 1, 1, 4, 2, 2, 4, 1, 2, 4, 1, 4, 1, 1, 3, 2, 3, 4, 1, 2, 1, 1, 6, 3, 1, 1, 1, 1],
+      "02:00:00:00:00:01": [5, 1, 1, 1, 2, 1, 1, 1, 1, 5, 3, 1, 1, 3, 1, 1, 4, 1, 1, 1, 3, 1, 1, 2, 4, 3, 4, 2, 2, 1, 4, 1, 2, 1, 1, 1, 1, 1, 1, 2, 1, 1, 1, 1, 1, 2, 2, 1, 1, 6, 1, 1, 3, 4, 2, 3, 1, 4, 3, 1, 1, 2, 2, 1, 2, 1, 1, 2, 2, 1, 5, 2, 1, 1, 2, 3, 2, 1, 1, 1, 1, 1, 2, 2, 1, 1, 1, 3, 2, 3, 1, 1, 1, 2, 1, 1, 2, 1, 1, 4],
+      "02:00:00:00:00:02": [1, 2, 2, 2, 4, 2, 1, 4, 1, 2, 2, 1, 1, 1, 1, 1, 3, 2, 3, 5, 1, 1, 1, 2, 1, 2, 1, 5, 1, 1, 3, 1, 2, 4, 1, 1, 5, 3, 1, 2, 1, 4, 1, 3, 3, 1, 6, 1, 7, 1, 2, 4, 1, 1, 7, 1, 1, 1, 2, 1, 1, 4, 4, 1, 1, 3, 1, 1, 4, 1, 1, 2, 3, 1, 1, 2, 1, 1, 7, 4, 3, 1, 2, 2, 1, 1, 2, 1, 4, 2, 2, 2, 1, 3, 2, 1, 2, 2, 2, 1],
+      "02:00:00:00:00:03": [2, 1, 1, 2, 2, 1, 1, 1, 1, 2, 5, 5, 4, 1, 4, 2, 3, 1, 1, 2, 3, 1, 6, 1, 2, 1, 1, 1, 2, 1, 2, 3, 1, 1, 3, 1, 1, 1, 4, 1, 2, 5, 2, 8, 2, 1, 1, 1, 2, 8, 1, 2, 1, 1, 1, 1, 3, 1, 1, 1, 3, 2, 4, 3, 7, 3, 1, 2, 1, 1, 3, 3, 2, 8, 1, 1, 3, 3, 1, 2, 5, 1, 2, 4, 2, 4, 2, 1, 1, 1, 1, 2, 1, 1, 1, 2, 1, 4, 1, 1],
+      "02:00:00:00:00:04": [1, 1, 3, 1, 1, 1, 1, 1, 1, 1, 1, 3, 3, 1, 3, 2, 1, 2, 1, 1, 1, 1, 3, 2, 1, 1, 6, 3, 4, 1, 3, 1, 1, 2, 2, 1, 2, 1, 1, 1, 3, 4, 1, 5, 1, 1, 1, 1, 7, 4, 2, 2, 1, 1, 1, 2, 2, 1, 1, 1, 4, 1, 4, 2, 2, 1, 4, 1, 3, 2, 2, 2, 2, 1, 1, 1, 3, 5, 2, 3, 1, 3, 2, 1, 1, 1, 1, 3, 1, 7, 1, 1, 6, 3, 2, 1, 2, 1, 7, 1],
+      "02:00:00:00:00:05": [3, 4, 2, 1, 1, 2, 1, 1, 3, 1, 1, 3, 2, 2, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 3, 2, 7, 1, 1, 2, 6, 1, 4, 1, 5, 2, 1, 1, 4, 4, 2, 1, 1, 1, 2, 4, 2, 2, 3, 2, 2, 3, 1, 4, 1, 1, 1, 1, 1, 1, 2, 1, 1, 2, 5, 2, 6, 1, 1, 5, 2, 1, 4, 2, 1, 2, 1, 1, 1, 2, 1, 3, 1, 2, 1, 1, 1, 7, 1, 7, 2, 1, 3, 1, 2, 2, 1, 1, 2]
+    }
+  },
+  "other_target": {
+    "target_address": "02:00:5e:10:00:01",
+    "password": "honey-magnet",
+    "note": "The addresses here are larger than the address of the target, so they come first in the hash input.",
+    "counts": {
+      "02:00:5e:10:00:02": 2,
+      "02:ff:00:00:00:09": 1,
+      "aa:bb:cc:dd:ee:ff": 2,
+      "ff:ff:ff:ff:ff:ff": 1
+    }
+  },
+  "one_password": {
+    "password": "rusty-hammer",
+    "target_address": "02:9a:4f:03:c1:7e",
+    "address": "02:00:00:00:00:00",
+    "counters_with_a_point": [2, 3, 4, 5, 6, 8, 10, 12, 13, 14, 15, 16, 18, 19, 24, 27, 28, 32, 33, 34, 37, 39]
+  }
+}

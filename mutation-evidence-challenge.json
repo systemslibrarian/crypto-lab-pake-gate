@@ -1,0 +1,370 @@
+{
+  "recordedAt": "2026-12-22T15:32:22.934Z",
+  "testFile": "tests/password-partition.test.ts",
+  "sourceSha256": "d6767cabc859c7c52a40c18c73d3f64024f6d76367c274f0f75860f27a542348",
+  "baselineArtifactSha256": "225ff6e0b6ba79814604ca0a576850fa80f46a49f36f2351facdf163a16c349d",
+  "restoredArtifactSha256": "225ff6e0b6ba79814604ca0a576850fa80f46a49f36f2351facdf163a16c349d",
+  "mutations": [
+    {
+      "name": "the password may be missing",
+      "file": "src/challenge/password-partition.ts",
+      "artifactSha256": "476abebebb11746b81e82cdd92a15cf555dc34361e24ae8d008b96fbbcc7dc88",
+      "failedTest": "needs the password in the list and nothing else in it, each on its own"
+    },
+    {
+      "name": "the whole list wins",
+      "file": "src/challenge/password-partition.ts",
+      "artifactSha256": "f8851434373d0a5566c51a38f14ae17aec004a87846dc6f557190c3048d0bbe3",
+      "failedTest": "needs the password in the list and nothing else in it, each on its own"
+    },
+    {
+      "name": "two candidates are still enough",
+      "file": "src/challenge/password-partition.ts",
+      "artifactSha256": "cf828c105b21d45fd396200e0d745af37093a992b173e0ffdbd7cd372c8c6a2a",
+      "failedTest": "needs the password in the list and nothing else in it, each on its own"
+    },
+    {
+      "name": "one condition is enough",
+      "file": "src/challenge/password-partition.ts",
+      "artifactSha256": "84663177ad0bf55815795ee81def1a7b5c61f4dc84461275932a2e7cf0bac23a",
+      "failedTest": "needs the password in the list and nothing else in it, each on its own"
+    },
+    {
+      "name": "only the first condition counts",
+      "file": "src/challenge/password-partition.ts",
+      "artifactSha256": "853d10291a77cfaf1a9742ae0889471c3b83ce40a0591d1add3fafa5259f41e6",
+      "failedTest": "needs the password in the list and nothing else in it, each on its own"
+    },
+    {
+      "name": "only the second condition counts",
+      "file": "src/challenge/password-partition.ts",
+      "artifactSha256": "a26c6ed2d398032afb4700022e9baa0e9c324ab5ef4a6265c91bcb467c4f1651",
+      "failedTest": "needs the password in the list and nothing else in it, each on its own"
+    },
+    {
+      "name": "every finished game is a win",
+      "file": "src/challenge/password-partition.ts",
+      "artifactSha256": "b3e704f69f8819b09f26178e04b2c59644e47be631bdbf19192f42905f724bc6",
+      "failedTest": "returns a record and the transcript after the game, and accepts one answer only"
+    },
+    {
+      "name": "no game is a win",
+      "file": "src/challenge/password-partition.ts",
+      "artifactSha256": "6cd3b999c78c9816f55b4459f667dd8ff9b8de0f0b69065051d1aff0692ea6ea",
+      "failedTest": "is won by the attack in fresh games, and not when the program calculates with another address"
+    },
+    {
+      "name": "the answer is compared with another password",
+      "file": "src/challenge/password-partition.ts",
+      "artifactSha256": "57999a5a6ea29e926b05655c813fda8303366baf92c6e90cfe9109b509297745",
+      "failedTest": "is won by the attack in fresh games, and not when the program calculates with another address"
+    },
+    {
+      "name": "every game has the same password",
+      "file": "src/challenge/password-partition.ts",
+      "artifactSha256": "ee2111443e821da4dac0e3acd45df2f6883f5516b31863b57736bc09219d901c",
+      "failedTest": "invents a new target and a new password for every game"
+    },
+    {
+      "name": "only the first 80 passwords are used",
+      "file": "src/challenge/password-partition.ts",
+      "artifactSha256": "5441e0b3f672427581b4e6a574ead2f98df419a5f7ee203970d64250dd284252",
+      "failedTest": "invents a new target and a new password for every game"
+    },
+    {
+      "name": "some passwords are chosen more often than others",
+      "file": "src/challenge/password-partition.ts",
+      "artifactSha256": "fe3ebca720bbd9fab7aced356ba3242cc64ce7fa038044accafbdc28ef873cdb",
+      "failedTest": "gives every password of the list the same chance"
+    },
+    {
+      "name": "the target address is not random",
+      "file": "src/challenge/password-partition.ts",
+      "artifactSha256": "dfb8438c86801214e2d01fed14cfd248a9a5aa6da1bb6b4e04e5b60f85893436",
+      "failedTest": "invents a new target and a new password for every game"
+    },
+    {
+      "name": "only one byte of the target address is random",
+      "file": "src/challenge/password-partition.ts",
+      "artifactSha256": "9da123e48c098640707fed301e3edbcb06adc7f79af19f6f9bb1850fd890b239",
+      "failedTest": "invents a new target and a new password for every game"
+    },
+    {
+      "name": "the target address has bytes with one sign",
+      "file": "src/challenge/password-partition.ts",
+      "artifactSha256": "d898a6a2cd6a75e10708dfcbb99334ab940e429cb9793e2b7c14e9c860bf7270",
+      "failedTest": "invents a new target and a new password for every game"
+    },
+    {
+      "name": "the target address does not start with 02",
+      "file": "src/challenge/password-partition.ts",
+      "artifactSha256": "ad0c5bd0678126948bd23c8bd98b4c42eeccf8a6618c38d8732004b3bddd1d2e",
+      "failedTest": "invents a new target and a new password for every game"
+    },
+    {
+      "name": "every game of the page has the same password",
+      "file": "src/challenge/password-partition.ts",
+      "artifactSha256": "42971011e3e50795c2fd0b0eae103b9c6214651c288bb23ba086da34e95331d6",
+      "failedTest": "invents a new target and a new password for every game"
+    },
+    {
+      "name": "every game of the page has the same target",
+      "file": "src/challenge/password-partition.ts",
+      "artifactSha256": "0c9d092a3e10b73d11e9190707cbf949ea988b3f07523c65d2b818c888fc5e46",
+      "failedTest": "invents a new target and a new password for every game"
+    },
+    {
+      "name": "the choices of a test are ignored",
+      "file": "src/challenge/password-partition.ts",
+      "artifactSha256": "d480b55a3f18dc48f2e2e39fb38509bdf4012ede91c7b027d222c27b0c23d4d1",
+      "failedTest": "pins the list, the limits and what info() gives away"
+    },
+    {
+      "name": "the count belongs to another password",
+      "file": "src/challenge/password-partition.ts",
+      "artifactSha256": "7575c328a9b626cbde41690327a25889f77144a3887da1556747934be808ee52",
+      "failedTest": "gives the counts that OpenSSL gives, for every candidate and for larger and smaller addresses"
+    },
+    {
+      "name": "the count ignores the address that was sent",
+      "file": "src/challenge/password-partition.ts",
+      "artifactSha256": "5412c04f5622873086e7dbcb25839acd43a899c2acce56f98bdd5be6104ee74e",
+      "failedTest": "gives the counts that OpenSSL gives, for every candidate and for larger and smaller addresses"
+    },
+    {
+      "name": "the count ignores the target address",
+      "file": "src/challenge/password-partition.ts",
+      "artifactSha256": "f34b365ded4477b838f1749316ea4bdac6d8f6b92f2f131b709189a71ff43eca",
+      "failedTest": "gives the counts that OpenSSL gives, for every candidate and for larger and smaller addresses"
+    },
+    {
+      "name": "the two methods are swapped",
+      "file": "src/challenge/password-partition.ts",
+      "artifactSha256": "9a31ea7d741d3729aa43b7d62831bfcf525cddccdb4d23a00de855ca208b47e5",
+      "failedTest": "observes the same counts through the oracle, and 40 for every password with the fixed-work method"
+    },
+    {
+      "name": "the fixed-work method shows the first point",
+      "file": "src/challenge/password-partition.ts",
+      "artifactSha256": "622729b77284ac3813c7ee901286a6f4d1c72660dcba78735d37cbfeb8af811c",
+      "failedTest": "observes the same counts through the oracle, and 40 for every password with the fixed-work method"
+    },
+    {
+      "name": "the fixed-work method stops one iteration too early",
+      "file": "src/challenge/password-partition.ts",
+      "artifactSha256": "bdad4a3553a333e34e09bfef074dfc6693dc297ed8db0204e2a049bd83d1ce9d",
+      "failedTest": "observes the same counts through the oracle, and 40 for every password with the fixed-work method"
+    },
+    {
+      "name": "the oracle shows a wrong count",
+      "file": "src/challenge/password-partition.ts",
+      "artifactSha256": "e899db7bff1b3581b69412cc6c1243d4c658dfe9ba01802af7d4e5bcffcd5e4e",
+      "failedTest": "observes the same counts through the oracle, and 40 for every password with the fixed-work method"
+    },
+    {
+      "name": "the oracle counts for the target address only",
+      "file": "src/challenge/password-partition.ts",
+      "artifactSha256": "bfc22c6e11f09c7c665960d6ba2f4449b56dcb4439773b81fb9ea89bb3b1257e",
+      "failedTest": "observes the same counts through the oracle, and 40 for every password with the fixed-work method"
+    },
+    {
+      "name": "a fixed-work reply shows how long the work took",
+      "file": "src/challenge/password-partition.ts",
+      "artifactSha256": "b3a34d41a10c5bdf27350ef89acc07d02c58cefbce8a33ec5fcf5565c7f3d946",
+      "failedTest": "sends every fixed-work reply after the same time"
+    },
+    {
+      "name": "the waiting time starts after the work",
+      "file": "src/challenge/password-partition.ts",
+      "artifactSha256": "14db8e95d5a8aa57fa1fc8560262aa7792cee9268dd5407c0e4a7a0a32632109",
+      "failedTest": "counts the time of a fixed-work reply from its start, however long the work takes"
+    },
+    {
+      "name": "only the legacy replies wait",
+      "file": "src/challenge/password-partition.ts",
+      "artifactSha256": "6b5fd92127eb3d6d50d5f601624a7b6256a9595b416422a88eaef4b1b7aede60",
+      "failedTest": "sends every fixed-work reply after the same time"
+    },
+    {
+      "name": "info() also gives away the password",
+      "file": "src/challenge/password-partition.ts",
+      "artifactSha256": "589c5beda02c02adcf4a5a379758040174272707ede981903ca0ee39b5422560",
+      "failedTest": "pins the list, the limits and what info() gives away"
+    },
+    {
+      "name": "info() names a wrong target address",
+      "file": "src/challenge/password-partition.ts",
+      "artifactSha256": "fc55570ae7e6adf4ae3c2d982ec2c14da962dc106961fd9926530dd4cd1f75d3",
+      "failedTest": "pins the list, the limits and what info() gives away"
+    },
+    {
+      "name": "info() leaves out a candidate",
+      "file": "src/challenge/password-partition.ts",
+      "artifactSha256": "2b19ac665f410b0be2735ec003988e24ef97ee97b4844bb8f3234529add7b5d2",
+      "failedTest": "pins the list, the limits and what info() gives away"
+    },
+    {
+      "name": "info() puts the password first",
+      "file": "src/challenge/password-partition.ts",
+      "artifactSha256": "a7af31c433efab6323d31bad809227d13c9067df4ef9f569297300af710d7029",
+      "failedTest": "pins the list, the limits and what info() gives away"
+    },
+    {
+      "name": "one more observation is allowed",
+      "file": "src/challenge/password-partition.ts",
+      "artifactSha256": "654a0bca17c41993097ca2a18f165964ae0422984d122cc835babf67e260578f",
+      "failedTest": "pins the list, the limits and what info() gives away"
+    },
+    {
+      "name": "one more call to info() is allowed",
+      "file": "src/challenge/password-partition.ts",
+      "artifactSha256": "96cbb35a7b615e63b22dbacc05c8e898139c5b52311c6dea9ec2c77c9784d429",
+      "failedTest": "pins the list, the limits and what info() gives away"
+    },
+    {
+      "name": "the limit of observations is not used",
+      "file": "src/challenge/password-partition.ts",
+      "artifactSha256": "fa10c576fe0ad9d31e7a5f571cfcafdb9bdf01fd6c788b032c78a5d029c49b38",
+      "failedTest": "stops the game at a wrong address, an argument to info() or too many calls"
+    },
+    {
+      "name": "the limit of info() is not used",
+      "file": "src/challenge/password-partition.ts",
+      "artifactSha256": "36bd162a4f628185aec1f45924bcc59ddeba032976f20d1bcd43bce27453bb77",
+      "failedTest": "stops the game at a wrong address, an argument to info() or too many calls"
+    },
+    {
+      "name": "observations are free",
+      "file": "src/challenge/password-partition.ts",
+      "artifactSha256": "3c5659d9c2f6a35a77681e184831609c3f563b100ddb915a3794dff9a956c7b3",
+      "failedTest": "stops the game at a wrong address, an argument to info() or too many calls"
+    },
+    {
+      "name": "info() uses up an observation",
+      "file": "src/challenge/password-partition.ts",
+      "artifactSha256": "7bd8a58340c95161d8ad57ae2a34886c1a7cc06c03a93d7d24a2849c1b2e034d",
+      "failedTest": "returns a record and the transcript after the game, and accepts one answer only"
+    },
+    {
+      "name": "info() takes any argument",
+      "file": "src/challenge/password-partition.ts",
+      "artifactSha256": "2d13f9404878d17f9c4bacca02661f7e5a151067a3420219cd45cb56edfca87a",
+      "failedTest": "stops the game at a wrong address, an argument to info() or too many calls"
+    },
+    {
+      "name": "info() takes a list of arguments",
+      "file": "src/challenge/password-partition.ts",
+      "artifactSha256": "3e6880661e7980c6eb8ce9b91d2029ced6de063226c045cfb7cb974e3e8f337f",
+      "failedTest": "stops the game at a wrong address, an argument to info() or too many calls"
+    },
+    {
+      "name": "any text is an address",
+      "file": "src/challenge/password-partition.ts",
+      "artifactSha256": "50fae5c46f1f2f9fb12aa920d7c0c187aca5485f2878f7dac41f14799b1efe93",
+      "failedTest": "stops the game at a wrong address, an argument to info() or too many calls"
+    },
+    {
+      "name": "text after the address is accepted",
+      "file": "src/challenge/password-partition.ts",
+      "artifactSha256": "c1e5bbb7e0687b7192aaf9d99406de80f83f486cbeed2f792586ae2d5c8918a7",
+      "failedTest": "stops the game at a wrong address, an argument to info() or too many calls"
+    },
+    {
+      "name": "text before the address is accepted",
+      "file": "src/challenge/password-partition.ts",
+      "artifactSha256": "3ba2247c0658b17f38bd9cd5132128fcd644a9aa00b60681ac316e4bacdad8e0",
+      "failedTest": "stops the game at a wrong address, an argument to info() or too many calls"
+    },
+    {
+      "name": "an address may be too short",
+      "file": "src/challenge/password-partition.ts",
+      "artifactSha256": "9b3cd9c6877fbedb19ba2bf3c25a45a4cd5bc651eed5c2bdb8a90bd82f7251e8",
+      "failedTest": "stops the game at a wrong address, an argument to info() or too many calls"
+    },
+    {
+      "name": "capital letters are accepted",
+      "file": "src/challenge/password-partition.ts",
+      "artifactSha256": "a5e9379bf5d1448652c7bb96a16360424f708715d8e80673c726114f4230a34d",
+      "failedTest": "stops the game at a wrong address, an argument to info() or too many calls"
+    },
+    {
+      "name": "the game accepts any answer",
+      "file": "src/challenge/password-partition.ts",
+      "artifactSha256": "89272ae29cf8e1b548a13eefc94615cb8ff5f5768f650af565c924374591e6f8",
+      "failedTest": "stops the game when the answer is not a list of candidates"
+    },
+    {
+      "name": "one text gets no advice",
+      "file": "src/challenge/password-partition.ts",
+      "artifactSha256": "c31445b79d724050b179b46694095c6c6e8e4e2eab74907f16f5be4d20b2f2fb",
+      "failedTest": "stops the game when the answer is not a list of candidates"
+    },
+    {
+      "name": "an answer that is no list counts as an empty list",
+      "file": "src/challenge/password-partition.ts",
+      "artifactSha256": "4b604ab4b8b22224839d9a86000871f55ba9c172397c512824d608a252ea4dea",
+      "failedTest": "stops the game when the answer is not a list of candidates"
+    },
+    {
+      "name": "an unknown text is accepted",
+      "file": "src/challenge/password-partition.ts",
+      "artifactSha256": "e0d0076bc2d10d11536cab2c82012df4fbcb9ec46715a63f9f050baea95bee66",
+      "failedTest": "stops the game when the answer is not a list of candidates"
+    },
+    {
+      "name": "the same candidate twice is accepted",
+      "file": "src/challenge/password-partition.ts",
+      "artifactSha256": "dc52dc806003488c73cd968dfb2ffcc96f53dc604999b4640bccbae5fbd0fb51",
+      "failedTest": "stops the game when the answer is not a list of candidates"
+    },
+    {
+      "name": "a win with the fixed-work method is not called luck",
+      "file": "src/challenge/password-partition.ts",
+      "artifactSha256": "30de5bdd938847e4279593e1416e31f002940918d6d25c0a12d14bf3b62f9a99",
+      "failedTest": "explains every result in plain words"
+    },
+    {
+      "name": "an empty list is explained as a wrong list",
+      "file": "src/challenge/password-partition.ts",
+      "artifactSha256": "5729357eba05d64512067c591da8dc3b2578ed9ceab1f424f06f2330e1bed96c",
+      "failedTest": "rules out no candidate with the fixed-work method, and the first program rules out all of them"
+    },
+    {
+      "name": "a list without the password is called too long",
+      "file": "src/challenge/password-partition.ts",
+      "artifactSha256": "67150828399f586eeb5a17b3b09dfffee40b7e81231157169589f31683d0443f",
+      "failedTest": "explains every result in plain words"
+    },
+    {
+      "name": "repeated addresses count as different ones",
+      "file": "src/challenge/password-partition.ts",
+      "artifactSha256": "a52aabbe05c8150621d7ba5e38668e793c50089b8d46139deba721fd72cdfe4d",
+      "failedTest": "explains every result in plain words"
+    },
+    {
+      "name": "the fixed-work note also appears in the first exercise",
+      "file": "src/challenge/password-partition.ts",
+      "artifactSha256": "5ba5bf050780770bc161f39078aaef4069732ec9648693313e75bc92fa01d53c",
+      "failedTest": "explains every result in plain words"
+    },
+    {
+      "name": "the record names a wrong password",
+      "file": "src/challenge/password-partition.ts",
+      "artifactSha256": "7d4bfd9cfea174ed23249766e932da6de4017a11d906ba6a168e92f897c7d8bd",
+      "failedTest": "returns a record and the transcript after the game, and accepts one answer only"
+    },
+    {
+      "name": "the record swaps the two conditions",
+      "file": "src/challenge/password-partition.ts",
+      "artifactSha256": "37b7d1c63ca2fcabbf622947764474e10de06de77236f2f6dbcc4fba4b04d570",
+      "failedTest": "returns a record and the transcript after the game, and accepts one answer only"
+    },
+    {
+      "name": "the record lists every call as an observation",
+      "file": "src/challenge/password-partition.ts",
+      "artifactSha256": "cea509712d6acf9c4656b8981b30d5b74dd32b6d72e1e49a664f4e5d5c674b86",
+      "failedTest": "returns a record and the transcript after the game, and accepts one answer only"
+    }
+  ],
+  "allKilled": true
+}

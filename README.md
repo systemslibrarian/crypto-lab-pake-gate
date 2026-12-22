@@ -62,6 +62,10 @@ stolen-SRP-verifier breach economics, and the **Dragonblood** side-channel compa
 bars are now **click-to-explain**: pick a candidate to see *why* it took that many
 hunt-and-peck iterations and exactly what the legacy timing difference leaks to an attacker.
 
+The last tab is the **Challenge**. It is open from the start. Students write their own Python program
+that finds a password from these iteration counts, and measure how often it works. See
+[Challenge: find the password from iteration counts](#challenge-find-the-password-from-iteration-counts).
+
 The OPAQUE row is a reference. Registration stores a client public key, masking key and
 envelope. Login combines an oblivious pseudorandom function and credential recovery with
 mutual authentication using 3DH in RFC 9807. A leaked registration record exposes fewer
@@ -88,10 +92,48 @@ npm run build      # static build → dist/  (deployed to GitHub Pages)
 
 [Open the live PAKE Gate lesson](https://systemslibrarian.github.io/crypto-lab-pake-gate/).
 
+## Challenge: find the password from iteration counts
+
+The [Challenge tab](https://systemslibrarian.github.io/crypto-lab-pake-gate/#challenge) asks students to
+write the attack themselves, in Python, on the page or on their own computer. Every game invents a
+target device with a new address and gives it one of 100 invented passwords.
+
+- **The program receives** the 100 candidates and the address of the target device. It may send 16
+  invented device addresses. For each one it receives the iteration count of the target device, which is
+  counted by this lab's own `legacyEarlyExit()` or `fixedWork()`. The count is a simulated number. No
+  clock and no network is used to make it.
+- **The program returns** the list of candidates that are left.
+- **A game is won** when the password is in this list and nothing else is. So the whole list loses, and
+  an empty list loses.
+
+| Exercise | What the student finds out | Predicted result |
+| --- | --- | --- |
+| Legacy early-exit | A wrong candidate has the same count as the password in 1 of 3 cases. Every new address rules out about two thirds of the wrong candidates. | Close to 100%. With 16 addresses, fewer than 1 game in 100,000 is lost. |
+| Fixed work | Every password has the count 40, so the count rules out no candidate. | 1%, the chance of one guess. No program can do better. |
+
+Sending the same address 16 times wins only about 1 game in 69, because the count is always the same.
+The game is about the count only. The lab's fixed-work loop does not take the same time for every password, so
+the page holds back every fixed-work reply until 25 milliseconds have passed. This way a stopwatch in the
+student's program does not help.
+
+The take-home kit in [`python/`](python/README.md) plays the same games without a browser. It needs Python
+3.10 or newer and nothing else:
+
+```bash
+python3 python/run_game.py python/starters/legacy_early_exit.py
+```
+
+The kit has its own Python version of the hunt-and-peck loop. Its expected counts in
+`python/fixtures/dragonblood.json` were made with a third program that uses OpenSSL. The page and the kit
+must both reproduce them.
+
 ## Test & verify
 
 ```bash
-npm test           # full suite (Vitest)
+npm test           # the tests of the Python kit, then the full Vitest suite
+npm run test:python               # only the 16 tests of the Python kit
+npm run test:challenge-mutations  # puts 60 deliberate mistakes into the Challenge; the tests must catch each one
+npm run test:e2e   # browser tests (Playwright), with the Challenge
 npm run test:fast  # skips the slow big-integer primality/grind tests
 npm run coverage   # coverage; enforces a floor on the crypto core (src/pake/**)
 npm run typecheck  # tsc --noEmit
@@ -115,7 +157,9 @@ primes are derived from first principles and verified as safe primes. Full prove
   wire), and the taxonomy data.
 - `src/ui/` — vanilla-DOM UI (no framework): tabbed split view, wire transcript, key panel,
   attacker/breach/Dragonblood panels.
-- `tests/` — 120+ tests: published vectors, independent KATs, round-trips, security invariants,
+- `src/challenge/`, `src/student-challenge.ts` — the rules of the Challenge game and its panel.
+- `python/` — the take-home kit of the Challenge.
+- `tests/` — 150+ tests: published vectors, independent KATs, round-trips, security invariants,
   fail-closed edge cases, tamper-aborts-pre-key, offline-grind asymmetry, plus jsdom render +
   axe-core accessibility + runner interaction tests.
 
