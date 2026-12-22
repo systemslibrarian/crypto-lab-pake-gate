@@ -364,10 +364,15 @@ test('SRP refuses a cleared password without replacing the registered record', a
     await expect(input).toBeFocused();
     await expect(input).toHaveValue('');
     await expect(p.locator('.status__pill')).toHaveText('Enter a client password before registering or running SRP.');
+    await expect(input).toHaveAttribute('aria-invalid', 'true');
+    await expect(input).toHaveAccessibleDescription(/Enter a client password before registering or running SRP\./);
     expect(await salt.innerText()).toBe(before);
   }
   expect(initialPassword).toBe('hunter2');
   await input.fill('hunter2');
+  await expect(input).not.toHaveAttribute('aria-invalid', 'true');
+  await expect(input).not.toHaveAccessibleDescription(/Enter a client password before registering or running SRP\./);
+  await expect(input).toHaveAccessibleDescription(/Use a throwaway phrase/);
   await run.click();
   await expect(p.locator('.verdict')).toHaveClass(/verdict--ok/);
   expect(await salt.innerText()).toBe(before);

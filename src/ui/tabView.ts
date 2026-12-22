@@ -108,6 +108,7 @@ export class TabView {
   private tamperHost!: HTMLElement;
   private statusHost!: HTMLElement;
   private controlsHost!: HTMLElement;
+  private primaryPasswordInput!: HTMLInputElement;
 
   /** Notified the first time this tab enters "deep" mode, so the tab surface can
       reveal the other three protocols (gated for the newcomer until then). */
@@ -126,7 +127,7 @@ export class TabView {
 
   private readyForPasswordAction(): boolean {
     if (this.protocol !== "srp6a" || this.pwPrimary.length > 0) return true;
-    this.root.querySelector<HTMLInputElement>("#srp6a-pw1")?.focus();
+    this.primaryPasswordInput.focus();
     return false;
   }
 
@@ -258,6 +259,7 @@ export class TabView {
       autocomplete: "off",
       "aria-describedby": passwordDescription,
     });
+    this.primaryPasswordInput = p.input;
     p.input.addEventListener("input", () => { this.pwPrimary = p.input.value; this.invalidateRun(); });
     fields.append(p.wrap);
 
@@ -657,7 +659,8 @@ export class TabView {
 
   private renderStatus(): void {
     clear(this.statusHost);
-    if (this.runInterrupted) {
+    const needsPassword = this.protocol === "srp6a" && this.pwPrimary.length === 0;
+    if (this.runInterrupted && !needsPassword) {
       this.statusHost.append(el("span", {
         class: "status__expect",
         text: "Handshake could not finish. No key was confirmed for this attempt. Start the handshake again.",
@@ -671,10 +674,20 @@ export class TabView {
     if (st.kind === "confirmed") { cls += " status__pill--ok"; text = "✓ Confirmed — both peers verified the shared key."; }
     else if (st.kind === "aborted") { cls += " status__pill--alarm"; text = `⚠ Aborted — ${st.message}`; }
     else if (st.kind === "mismatch") { cls += " status__pill--alarm"; text = `⚠ ${st.message}`; }
-    if (this.protocol === "srp6a" && this.pwPrimary.length === 0) {
+    if (needsPassword) {
       text = "Enter a client password before registering or running SRP.";
     }
-    this.statusHost.append(el("span", { class: cls, text }));
+    this.statusHost.append(el("span", { class: cls, text, ...(needsPassword && { id: "srp6a-password-error" }) }));
+    if (this.protocol === "srp6a") {
+      const help = "srp6a-password-demo-warning srp6a-password-help";
+      if (needsPassword) {
+        this.primaryPasswordInput.setAttribute("aria-invalid", "true");
+        this.primaryPasswordInput.setAttribute("aria-describedby", `srp6a-password-error ${help}`);
+      } else {
+        this.primaryPasswordInput.removeAttribute("aria-invalid");
+        this.primaryPasswordInput.setAttribute("aria-describedby", help);
+      }
+    }
     if (this.invalidated) {
       this.statusHost.append(
         el("span", {
