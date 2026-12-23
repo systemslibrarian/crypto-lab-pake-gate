@@ -38,7 +38,7 @@ export function renderKeyPanel(
 
   const toggle = el(
     "button",
-    { type: "button", class: "btn btn--ghost keys__reveal", "aria-pressed": String(state.reveal) },
+    { type: "button", class: "btn btn--ghost keys__reveal" },
     [state.reveal ? "hide demo bytes" : "reveal demo bytes"],
   );
   toggle.addEventListener("click", onToggleReveal);

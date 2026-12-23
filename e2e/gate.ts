@@ -304,7 +304,7 @@ export async function boot(page: Page, theme: 'dark' | 'light'): Promise<void> {
   await expect(page.locator('.verdict')).toHaveClass(/verdict--pending/);
   await expect(page.locator('.status__pill')).toHaveText('Step 1 of 5 ready.');
   await expect(page.locator('.keys__reveal')).toHaveText('reveal demo bytes');
-  await expect(page.locator('.keys__reveal')).toHaveAttribute('aria-pressed', 'false');
+  await expect(page.locator('.keys__reveal')).not.toHaveAttribute('aria-pressed');
   await expect(page.locator('.keycard__none')).toHaveCount(2);
   // No auxiliary panel exists until a launcher builds one.
   await expect(page.locator('.aux > *')).toHaveCount(0);
@@ -727,11 +727,13 @@ export async function driveAllStates(page: Page, theme: string): Promise<void> {
   // Two full 64-hex keys in scrollable hex boxes — the only state where the
   // session keys are long enough to overflow their container.
   await page.locator('.keys__reveal').click();
-  await expect(page.locator('.keys__reveal')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('.keys__reveal')).toHaveText('hide demo bytes');
+  await expect(page.locator('.keys__reveal')).not.toHaveAttribute('aria-pressed');
   await expect(page.locator('.keys__warn')).toBeVisible();
   await scanAt('session key bytes revealed');
   await page.locator('.keys__reveal').click();
-  await expect(page.locator('.keys__reveal')).toHaveAttribute('aria-pressed', 'false');
+  await expect(page.locator('.keys__reveal')).toHaveText('reveal demo bytes');
+  await expect(page.locator('.keys__reveal')).not.toHaveAttribute('aria-pressed');
 
   await launcher(page, 'Wrong password');
   await expect(page.locator('.verdict')).toHaveClass(/verdict--alarm/);

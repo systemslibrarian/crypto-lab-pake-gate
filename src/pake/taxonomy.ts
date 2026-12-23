@@ -81,9 +81,9 @@ export const TAXONOMY: TaxonomyRow[] = [
       "draft-irtf-cfrg-cpace-21 — an ACTIVE CFRG Internet-Draft (intended Informational RFC); NOT yet an RFC (never 'RFC 9836')",
     profile:
       "This panel runs the draft-21 CPace-ristretto255-SHA-512 core (matched byte-for-byte to the published vectors through ISK) plus a pinned §10.4-style confirmation the draft leaves open.",
-    deployment: "the CFRG-selected balanced PAKE; reference implementations exist, broad deployment still early",
+    deployment: "Balanced PAKE selected by the CFRG for use in IETF protocols; reference implementations exist",
     reachFor:
-      "a compact modern balanced PAKE — the CFRG's recommended choice for new balanced designs.",
+      "a balanced PAKE for peers that share a password and an application with a defined confirmation profile.",
     notes: "Password-and-context-derived generator + ephemeral DH + transcript-bound ISK.",
   },
   {

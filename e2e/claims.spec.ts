@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Locator, type Page } from '@playwright/test';
 
@@ -56,6 +57,9 @@ test('the taxonomy labels the OPAQUE reference and names all three components', 
   await expect(opaque).toContainText('client_public_key, masking_key, envelope');
   await expect(opaque).toContainText('login KE1 / KE2 / KE3');
   await expect(page.getByRole('tab', { name: /OPAQUE/ })).toHaveCount(0);
+  const cpace = matrix.getByRole('row', { name: /^CPace/ });
+  await expect(cpace).toContainText('selected by the CFRG for use in IETF protocols');
+  await expect(cpace).toContainText('Internet-Draft');
   const scan = await new AxeBuilder({ page }).include('.taxonomy')
     .withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze();
   expect(scan.violations).toEqual([]);
@@ -135,8 +139,8 @@ async function keyFlags(page: Page): Promise<string[]> {
 /** The full key hex each side derived, with "reveal demo bytes" turned on. */
 async function revealedKeys(page: Page): Promise<string[]> {
   const toggle = panel(page).locator('.keys__reveal');
-  if ((await toggle.getAttribute('aria-pressed')) !== 'true') await toggle.click();
-  await expect(toggle).toHaveAttribute('aria-pressed', 'true');
+  if ((await toggle.textContent()) === 'reveal demo bytes') await toggle.click();
+  await expect(toggle).toHaveText('hide demo bytes');
   const boxes = panel(page).locator('.keycard .hexbox__value');
   return (await boxes.allTextContents()).map((s) => s.trim());
 }
@@ -178,6 +182,8 @@ for (const protocol of PROTOCOLS) {
     expect(keys[0], 'the revealed key bytes must be identical, not merely similar').toBe(keys[1]);
     expect(keys[0]).toMatch(/^[0-9a-f]+$/);
     expect(keys[0].length).toBeGreaterThanOrEqual(32);
+    const expectedFingerprint = createHash('sha256').update(Buffer.from(keys[0], 'hex')).digest('hex').slice(0, 16);
+    expect(fps).toEqual([expectedFingerprint, expectedFingerprint]);
     await expect(panel(page).locator('.keys__warn')).toContainText('Demo only');
 
     // The run is complete and every message it needed is on the wire.
@@ -1127,10 +1133,12 @@ test('keyboard focus survives PAKE registration, a matching run and view changes
   await reveal.press('Enter');
   const hide = view.getByRole('button', { name: 'hide demo bytes', exact: true });
   await expect(hide).toBeFocused();
-  await expect(hide).toHaveAttribute('aria-pressed', 'true');
+  await expect(hide).not.toHaveAttribute('aria-pressed');
+  await expect(view.locator('.keycard .hexbox')).toHaveCount(2);
   await hide.press('Space');
   await expect(reveal).toBeFocused();
-  await expect(reveal).toHaveAttribute('aria-pressed', 'false');
+  await expect(reveal).not.toHaveAttribute('aria-pressed');
+  await expect(view.locator('.keycard .hexbox')).toHaveCount(0);
   await view.getByRole('button', { name: /Go deeper/ }).press('Enter');
   await expect(view.getByRole('button', { name: /Back to simple view/ })).toBeFocused();
   const wire = view.getByRole('checkbox', { name: /Wire only/ });
