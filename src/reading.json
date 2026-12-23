@@ -45,7 +45,7 @@
     "doi": "10.1109/sp40000.2020.00031",
     "catalogId": "EP2019-0383",
     "checkedUtc": "2026-12-23",
-    "note": "Finds timing and other side-channel leaks in Dragonfly’s password encoding as used by WPA3 and EAP-pwd and measures what it costs to brute-force the password from them, the leak of the Dragonblood panel and the Challenge."
+    "note": "Finds timing leaks in WPA3 and EAP-pwd implementations and side-channel attacks on Dragonfly’s password encoding (its hash-to-curve step), and works out what it costs to brute-force the password from the leaked information: the leak behind the Dragonblood panel and the Challenge."
   },
   {
     "label": "Original OPAQUE paper",
