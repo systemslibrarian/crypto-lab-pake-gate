@@ -210,9 +210,15 @@ export async function assertSingleBanner(page: Page): Promise<void> {
  * page is already open, so ask the DOM instead. Two lists here are one keystroke
  * from the defect: `tabs.ts`'s `.legend` (three `<li>` explaining the split view)
  * and `dragonbloodPanel.ts`'s `.dblood__notes` (four `<li>` of measured findings).
+ *
+ * `role="list"` is the one explicit role that keeps the list's own role, so its
+ * `<li>` children stay list items. The generated Further reading and Related
+ * demos blocks (`scripts/reading-sync.mjs`, the shared copy) put it on their
+ * `<ul>`s, so lists keep their semantics in browsers that drop them for
+ * `list-style: none`. Every other explicit role on a list still fails here.
  */
 export async function expectListSemanticsIntact(page: Page, label: string): Promise<void> {
-  const broken = await page.$$eval('ul[role], ol[role]', (els) =>
+  const broken = await page.$$eval('ul[role]:not([role="list"]), ol[role]:not([role="list"])', (els) =>
     els.map(
       (e) =>
         `${e.tagName.toLowerCase()}[role=${e.getAttribute('role')}] with ${e.children.length} children`
