@@ -17,22 +17,22 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          fetch-depth: 2
+          fetch-depth: 3
           persist-credentials: false
       - name: Verify reviewed parent and changed files
         run: |
           set -euo pipefail
-          test "$(git rev-parse HEAD^)" = "663995392aff9bcd44ece1be5b5bfd579a2a457a"
-          git diff --name-only HEAD^ HEAD | LC_ALL=C sort > /tmp/lesson-paths
+          test "$(git rev-parse HEAD^^)" = "663995392aff9bcd44ece1be5b5bfd579a2a457a"
+          git diff --name-only HEAD^^ HEAD | LC_ALL=C sort > /tmp/lesson-paths
           printf '%s\n' .github/workflows/ci.yml .github/workflows/deploy.yml e2e/claims.spec.ts e2e/gate.ts src/pake/taxonomy.ts src/ui/keyPanel.ts | diff - /tmp/lesson-paths
           test "$(git rev-parse HEAD:e2e/claims.spec.ts)" = "f399069027abb04eb126f4cd262e68f7d196a059"
           test "$(git rev-parse HEAD:e2e/gate.ts)" = "651a841d2987d42ce598ae3ed0195ac8b4acbf91"
           test "$(git rev-parse HEAD:src/pake/taxonomy.ts)" = "5f29473a41a09ed2818074189063415ad5697701"
           test "$(git rev-parse HEAD:src/ui/keyPanel.ts)" = "9a51af808bead0f9dab79d0fa923d670db177ef0"
           test "$(git rev-parse HEAD:.github/workflows/ci.yml)" = "b61e1498479d28d55184d63104523694fcf37603"
-          git show HEAD^:.github/workflows/ci.yml > .github/workflows/ci.yml
+          git show HEAD^^:.github/workflows/ci.yml > .github/workflows/ci.yml
           test "$(git hash-object .github/workflows/ci.yml)" = "352653c7051d965f2b09ea4282d180267f694fa2"
-          git show HEAD^:.github/workflows/deploy.yml > .github/workflows/deploy.yml
+          git show HEAD^^:.github/workflows/deploy.yml > .github/workflows/deploy.yml
           test "$(git hash-object .github/workflows/deploy.yml)" = "878748c626b318c47f1f267a9848532753805c3b"
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
         with:
@@ -42,7 +42,8 @@ jobs:
       - run: npm run build
       - run: npm exec -- playwright install --with-deps chromium --only-shell
       - name: Check ordinary SRP, CPace and keyboard reveal accessibility
-        run: npm exec -- playwright test e2e/claims.spec.ts --workers=1 -g 'the taxonomy labels the OPAQUE|keyboard focus survives PAKE registration|srp6a: an honest run|cpace: an honest run'
+        run: |
+          npm exec -- playwright test e2e/claims.spec.ts --workers=1 -g 'the taxonomy labels the OPAQUE|keyboard focus survives PAKE registration|srp6a: an honest run|cpace: an honest run'
       - name: Verify reviewed production assets
         run: |
           set -euo pipefail
