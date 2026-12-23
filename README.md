@@ -117,7 +117,8 @@ the page holds back every fixed-work reply until 25 milliseconds have passed. Th
 student's program does not help.
 
 The take-home kit in [`python/`](python/README.md) plays the same games without a browser. It needs Python
-3.10 or newer and nothing else:
+3.10 or newer and nothing else. Run only your own or trusted Python files. The native kit executes
+them with your local account’s permissions.
 
 ```bash
 python3 python/run_game.py python/starters/legacy_early_exit.py

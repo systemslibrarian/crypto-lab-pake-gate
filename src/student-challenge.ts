@@ -1,3 +1,4 @@
+import { addNativeKitNotice } from "./native-kit-notice";
 // The Challenge tab: two games that the student attacks with a Python program.
 
 import "crypto-lab-hidden-bit/experiments/style.css";
@@ -144,6 +145,7 @@ export function mountPakeGateChallenge(panel: HTMLElement): StudentWorkspace {
     pythonKit: { href: "pake-gate-python-kit.zip", label: "Download the Python kit" },
     exportFilename: "pake-gate-challenge.json",
     onMount: (mounted) => {
+      addNativeKitNotice(mounted);
       // The shared quick reference says that recover() returns bytes. Here it returns a list of text.
       for (const item of mounted.querySelectorAll("#student-python-reference li")) {
         const text = item.textContent ?? "";
