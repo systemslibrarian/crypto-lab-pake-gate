@@ -89,7 +89,9 @@ test.describe('Python Challenge in this lab', () => {
     await page.goto('.');
     const tab = page.getByRole('tab', { name: 'Challenge', exact: true });
     const srp = page.getByRole('tab', { name: 'SRP-6a', exact: true });
-    await expect(page.getByRole('tab').last()).toHaveText('Challenge');
+    // The strip shows the number 05 in front of the title; the number is hidden from screen readers.
+    await expect(page.getByRole('tab').last()).toHaveText('05 Challenge');
+    await expect(page.getByRole('tab').last()).toHaveAccessibleName('Challenge');
     await expect(tab).toBeEnabled();
     await expect(tab).toHaveAttribute('id', 'tab-challenge');
     await expect(tab).toHaveAttribute('aria-controls', 'panel-challenge');

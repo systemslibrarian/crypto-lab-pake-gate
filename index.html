@@ -151,6 +151,9 @@
     else dedupeBanner();
   })();
 </script>
+    <!-- One content column (.page-column in src/styles.css): <main> with the lab, then Further reading,
+         Related demos and the verse, outside <main> in the same column. -->
+    <div class="page-column">
     <!-- <main>, not a div: the shared topbar above is the banner landmark and
          this is the main landmark the skip link and screen readers target. -->
     <main id="app"></main>
@@ -186,12 +189,14 @@
 
 <!-- END GENERATED RELATED DEMOS -->
 
-<footer class="site-footer">
-      <p class="site-footer__text">
+<footer class="scripture-footer">
+      <p class="footer-links">
         Educational demo — teaching parameters, not production cryptography.
         <a href="https://github.com/systemslibrarian/crypto-lab-pake-gate" rel="noopener noreferrer">View source on GitHub</a>
       </p>
+      <p>So whether you eat or drink or whatever you do, do it all for the glory of God. — 1 Corinthians 10:31</p>
     </footer>
+    </div>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

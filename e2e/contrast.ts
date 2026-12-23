@@ -19,9 +19,9 @@ import type { Page } from '@playwright/test';
  *    the contrast of this lab's own explanatory copy.
  *  - text faded by an ancestor's `opacity` — axe reads the declared `color`,
  *    which is not the colour that lands on screen. Here that is `.cl-hero-sub`
- *    at `.85`, and the two inactive-component cases `.btn:disabled` at `.45` and
- *    `.tab:disabled` at `.5` — the latter covering three of the four protocol
- *    tabs for as long as the lab is in its shipped guided view.
+ *    at `.85`, and the inactive-component case `.btn:disabled` at `.45`. The
+ *    three locked protocol tabs of the shipped guided view are inactive too; their
+ *    strip cells fade the words with a dimmer colour instead of `opacity`.
  *
  * So: walk every element that owns text, composite the real painted result
  * (translucent colours, gradient stops and opacity groups included), and

@@ -1,5 +1,5 @@
-// The four-tab surface (SRP-6a · J-PAKE · CPace · Dragonfly). Tabs become a
-// scrollable/segmented control below 640px. Each tab lazily builds its TabView once.
+// The four-tab surface (SRP-6a · J-PAKE · CPace · Dragonfly). The tab list is the shared
+// exhibit strip: one numbered cell per tab, two columns on a phone. Each tab lazily builds its TabView once.
 // The fifth and last tab is the student Challenge. Its panel is mounted once, the first
 // time it opens, and it is only hidden afterwards, so a student's program is never lost.
 
@@ -81,7 +81,8 @@ export function mountApp(root: HTMLElement, options: AppOptions = {}): void {
   ]);
   app.append(intro);
 
-  const tablist = el("div", { class: "tabs", role: "tablist", "aria-label": "PAKE protocols and Challenge" });
+  // The exhibit strip. It keeps the class "tabs", which the browser tests use.
+  const tablist = el("div", { class: "tabs exhibit-strip", role: "tablist", "aria-label": "PAKE protocols and Challenge" });
   const panelHost = el("div", { class: "tabs__panels" });
   // Guided default: only the first protocol (SRP-6a) is available. The other three
   // stay gated behind a "Go deeper" reveal so a newcomer meets one handshake, not
@@ -195,14 +196,22 @@ export function mountApp(root: HTMLElement, options: AppOptions = {}): void {
   TABS.forEach((t, i) => {
     const btn = el("button", {
       type: "button",
-      class: "tab",
+      class: "tab exhibit-strip-item",
       role: "tab",
       id: `tab-${t.id}`,
       "aria-selected": "false",
       "aria-controls": `panel-${t.id}`,
       tabindex: "-1",
-    }, [t.label]) as HTMLButtonElement;
-    btn.addEventListener("click", () => openTab(t.id));
+    }, [
+      // The number is hidden from screen readers, so each tab is named by its title alone.
+      el("span", { class: "exhibit-strip-num", "aria-hidden": "true", text: String(i + 1).padStart(2, "0") }),
+      ` ${t.label}`,
+    ]) as HTMLButtonElement;
+    btn.addEventListener("click", () => {
+      openTab(t.id);
+      // A click also brings the panel's top to just under the sticky top bar (its scroll-margin-top).
+      panels.get(t.id)?.scrollIntoView?.({ block: "start" });
+    });
     btn.addEventListener("keydown", (e) => {
       if (e.key === "Home" || e.key === "End") {
         // The first and the last tab are never locked.

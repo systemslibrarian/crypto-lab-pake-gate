@@ -411,9 +411,9 @@ export async function expectNoHorizontalOverflow(page: Page, label: string): Pro
  * `attacker.ts`'s `.attacker__raw` and `dragonbloodPanel.ts`'s `.dblood__scroll`
  * — which is a convention, not an enforcement. The assertion matters most in the
  * states the drive has to build: `.rawmsg__hex` and `.breach__dump-row code` are
- * `white-space: nowrap` blocks that only overflow once a transcript exists, and
- * `.tabs` itself becomes a horizontal scroller only once all four protocol tabs
- * are unlocked at 380px.
+ * `white-space: nowrap` blocks that only overflow once a transcript exists. The
+ * tab list (`.tabs`, the exhibit strip) no longer scrolls: it wraps into two
+ * columns at 380px.
  */
 export async function expectScrollersReachable(page: Page, label: string): Promise<void> {
   const unreachable = await page.evaluate(() => {
