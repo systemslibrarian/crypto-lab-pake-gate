@@ -1,84 +1,55 @@
-name: Publish reviewed PAKE Gate key reveal and CPace scope
+# Deploy the static Vite build to GitHub Pages.
+# Enable once in the repo: Settings → Pages → Build and deployment → Source: GitHub Actions.
+# vite.config.ts uses base "./" so assets resolve under the project subpath.
+name: Deploy to GitHub Pages
 
 on:
   push:
     branches: [main]
+  workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: pake-key-reveal-and-scope-${{ github.sha }}
+  group: pages-${{ github.ref }}
+  # Never cancel a main deployment midway through publication.
   cancel-in-progress: false
 
 jobs:
+  # Both halves of the gate, each called rather than copied: this one and
+  # the browser-gate.yml call in `build` below. deploy waits on both.
+  test:
+    uses: ./.github/workflows/unit-gate.yml
+
+  # The gate itself lives in .github/workflows/browser-gate.yml so that ci.yml's
+  # dependabot-auto-merge job can require the very same definition -- `needs:`
+  # cannot cross files, but a reusable workflow can be called from both. This job
+  # keeps the name `build` so `deploy: needs: build` below is unchanged. The
+  # called source-running workflow inherits only this file's contents:read grant;
+  # Pages/OIDC write authority exists solely on the no-checkout deploy job.
   build:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-        with:
-          fetch-depth: 3
-          persist-credentials: false
-      - name: Verify reviewed parent and changed files
-        run: |
-          set -euo pipefail
-          test "$(git rev-parse HEAD^^)" = "663995392aff9bcd44ece1be5b5bfd579a2a457a"
-          git diff --name-only HEAD^^ HEAD | LC_ALL=C sort > /tmp/lesson-paths
-          printf '%s\n' .github/workflows/ci.yml .github/workflows/deploy.yml e2e/claims.spec.ts e2e/gate.ts src/pake/taxonomy.ts src/ui/keyPanel.ts | diff - /tmp/lesson-paths
-          test "$(git rev-parse HEAD:e2e/claims.spec.ts)" = "f399069027abb04eb126f4cd262e68f7d196a059"
-          test "$(git rev-parse HEAD:e2e/gate.ts)" = "651a841d2987d42ce598ae3ed0195ac8b4acbf91"
-          test "$(git rev-parse HEAD:src/pake/taxonomy.ts)" = "5f29473a41a09ed2818074189063415ad5697701"
-          test "$(git rev-parse HEAD:src/ui/keyPanel.ts)" = "9a51af808bead0f9dab79d0fa923d670db177ef0"
-          test "$(git rev-parse HEAD:.github/workflows/ci.yml)" = "b61e1498479d28d55184d63104523694fcf37603"
-          git show HEAD^^:.github/workflows/ci.yml > .github/workflows/ci.yml
-          test "$(git hash-object .github/workflows/ci.yml)" = "352653c7051d965f2b09ea4282d180267f694fa2"
-          git show HEAD^^:.github/workflows/deploy.yml > .github/workflows/deploy.yml
-          test "$(git hash-object .github/workflows/deploy.yml)" = "878748c626b318c47f1f267a9848532753805c3b"
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
-        with:
-          node-version: '24.24.0'
-      - run: npm ci --no-audit --no-fund
-      - run: node node_modules/vitest/vitest.mjs run tests/srp.vectors.test.ts tests/cpace.vectors.test.ts
-      - run: npm run build
-      - run: npm exec -- playwright install --with-deps chromium --only-shell
-      - name: Check ordinary SRP, CPace and keyboard reveal accessibility
-        run: |
-          npm exec -- playwright test e2e/claims.spec.ts --workers=1 -g 'the taxonomy labels the OPAQUE|keyboard focus survives PAKE registration|srp6a: an honest run|cpace: an honest run'
-      - name: Verify reviewed production assets
-        run: |
-          set -euo pipefail
-          cat > /tmp/lesson-reviewed.sha256 <<'CHECKSUMS'
-          d45fca79e9e7cf2fe5c399301b1255017951d5592ead79c858edac980f0e2fd8  dist/assets/index-BQBABt4l.js
-          df27db3c3a07123575283e96528915392927a8a743773001c5309b9d8e07dbe5  dist/assets/index-BePV6qud.css
-          dd1a880f2d4671e49945022960b4ca6a1d3b6379f14f8f07bed9d2c693c2d2cc  dist/assets/runtime-BOQe76T8.js
-          18128661fd0177bc0c8d1d21db78cc3f03888fa7152dea009a14f2d55e48aa57  dist/index.html
-          397d7e07db66b2cf9a705a06af58939547f3121a121f0cde29ce89c9f3f05af2  dist/pake-gate-python-kit.zip
-          8cbda7522cdf03a2d5590a0bf2fe6d3c5bd60539481af157273c555862ee888d  dist/pyodide/pyodide-lock.json
-          22514b8be6980e28a02c8b1d6387ce8dfe666fc4edf8d547cff5dce29ff4d972  dist/pyodide/pyodide.asm.mjs
-          e14d49ceca9b4a0e274ea918f3a898de2d3880b6e5573a6cfe1a2267ecc70329  dist/pyodide/pyodide.asm.wasm
-          f126304e074782d62ef847d3f2d6c4e89872fa265b6d0e5ec8abdcb0699caf3d  dist/pyodide/pyodide.mjs
-          2bd3394a145bfbbe5bbc9d9d6ab9136abbb986c6fef6c142b3a2962227aa5c28  dist/pyodide/python_stdlib.zip
-          CHECKSUMS
-          sha256sum --check /tmp/lesson-reviewed.sha256
-          test "$(find dist -type f | wc -l)" -eq 10
-      - name: Record deployment revision and run
-        run: |
-          printf '{"sha":"%s","run":"%s"}\n' "$GITHUB_SHA" "$GITHUB_RUN_ID" > dist/deployment.json
-      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9
-        with:
-          path: dist
+    uses: ./.github/workflows/browser-gate.yml
+    with:
+      upload_pages_artifact: true
 
   deploy:
-    needs: build
+    needs: [build, test]
+    # This workflow has no pull_request trigger, so the condition is true today;
+    # it is here so that adding one later cannot start publishing from a pull
+    # request. `!= 'pull_request'` and never `== 'push'` -- the latter reads the
+    # same and also skips workflow_dispatch, which would disable the
+    # post-auto-merge dispatch in ci.yml that is the only reason main deploys at
+    # all after a bump merges itself.
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
     permissions:
-      contents: read
       pages: write
       id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
-    runs-on: ubuntu-latest
     steps:
-      - name: Deploy to GitHub Pages
-        id: deployment
-        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346
+      - id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5
