@@ -1,0 +1,6 @@
+[
+  { "id": "opaque-gate", "title": "OPAQUE Gate" },
+  { "id": "spake-gate", "title": "SPAKE Gate" },
+  { "id": "diffie-hellman-mitm", "title": "DH MITM" },
+  { "id": "kerberos", "title": "Kerberos v5" }
+]

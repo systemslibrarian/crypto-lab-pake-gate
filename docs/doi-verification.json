@@ -74,6 +74,71 @@
       "catalogId": "CL19000",
       "catalogRowAtCheck": 44033,
       "citation": "D. Bourdrez, H. Krawczyk, K. Lewi, C. A. Wood. The OPAQUE Augmented Password-Authenticated Key Exchange (aPAKE) Protocol. RFC 9807, 2025."
+    },
+    {
+      "doi": "10.1145/3488932.3523256",
+      "title": "SoK: Password-Authenticated Key Exchange -- Theory, Practice, Standardization and Real-World Lessons",
+      "authors": [
+        "Feng Hao",
+        "Paul C. van Oorschot"
+      ],
+      "year": 2022,
+      "venue": "ACM Asia Conference on Computer and Communications Security (ASIA CCS)",
+      "publisher": "Association for Computing Machinery",
+      "metadataSource": "https://api.openalex.org/works/doi:10.1145/3488932.3523256",
+      "catalogId": "CL291",
+      "catalogIdentityStatus": "Catalog row lists the 2021 IACR ePrint version without a DOI; the title and authors match this published 2022 version.",
+      "citation": "F. Hao, P. C. van Oorschot. SoK: Password-Authenticated Key Exchange – Theory, Practice, Standardization and Real-World Lessons. ACM Asia Conference on Computer and Communications Security (ASIA CCS), 2022.",
+      "checkedUtc": "2026-12-23"
+    },
+    {
+      "doi": "10.1145/168588.168618",
+      "title": "Augmented encrypted key exchange: a password-based protocol secure against dictionary attacks and password file compromise",
+      "authors": [
+        "Steven M. Bellovin",
+        "Michael Merritt"
+      ],
+      "year": 1993,
+      "venue": "ACM Conference on Computer and Communications Security (CCS)",
+      "publisher": "Association for Computing Machinery",
+      "metadataSource": "https://api.openalex.org/works/doi:10.1145/168588.168618",
+      "catalogId": "CL10308",
+      "catalogIdentityStatus": "Catalog row gives the title up to the colon; year and authors match.",
+      "citation": "S. M. Bellovin, M. Merritt. Augmented Encrypted Key Exchange: A Password-Based Protocol Secure Against Dictionary Attacks and Password File Compromise. ACM Conference on Computer and Communications Security (CCS), 1993.",
+      "checkedUtc": "2026-12-23"
+    },
+    {
+      "doi": "10.1109/sp40000.2020.00031",
+      "title": "Dragonblood: Analyzing the Dragonfly Handshake of WPA3 and EAP-pwd",
+      "authors": [
+        "Mathy Vanhoef",
+        "Eyal Ronen"
+      ],
+      "year": 2020,
+      "venue": "IEEE Symposium on Security and Privacy (S&P)",
+      "publisher": "IEEE Computer Society",
+      "metadataSource": "https://api.openalex.org/works/doi:10.1109/sp40000.2020.00031",
+      "catalogId": "EP2019-0383",
+      "catalogIdentityStatus": "Catalog row year 2019 is the ePrint year; its DOI and venue are this 2020 published version.",
+      "citation": "M. Vanhoef, E. Ronen. Dragonblood: Analyzing the Dragonfly Handshake of WPA3 and EAP-pwd. IEEE Symposium on Security and Privacy (S&P), 2020.",
+      "checkedUtc": "2026-12-23"
+    },
+    {
+      "doi": "10.1007/978-3-319-78372-7_15",
+      "title": "OPAQUE: An Asymmetric PAKE Protocol Secure Against Pre-computation Attacks",
+      "authors": [
+        "Stanisław Jarecki",
+        "Hugo Krawczyk",
+        "Jiayu Xu"
+      ],
+      "year": 2018,
+      "venue": "Advances in Cryptology – EUROCRYPT 2018 (Lecture Notes in Computer Science)",
+      "publisher": "Springer",
+      "metadataSource": "https://api.openalex.org/works/doi:10.1007/978-3-319-78372-7_15",
+      "catalogId": "CL262",
+      "catalogIdentityStatus": "Catalog row lists the IACR ePrint version without a DOI; title, year and authors match this published version.",
+      "citation": "S. Jarecki, H. Krawczyk, J. Xu. OPAQUE: An Asymmetric PAKE Protocol Secure Against Pre-computation Attacks. Advances in Cryptology – EUROCRYPT 2018, 2018.",
+      "checkedUtc": "2026-12-23"
     }
   ]
 }

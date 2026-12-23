@@ -158,16 +158,33 @@
 
 <section id="further-reading" aria-labelledby="further-reading-title">
     <h2 id="further-reading-title">Further reading</h2>
-    <p>Original construction papers and component specifications for the entries named below.</p>
-    <ul>
+    <p>The research papers and specifications behind this lab: where each construction comes from, the attacks and analyses that test it, and the standards it follows. Each note says what that source adds to this lab.</p>
+    <ul role="list">
+      <li><strong>Survey of PAKE protocols.</strong> F. Hao, P. C. van Oorschot. SoK: Password-Authenticated Key Exchange – Theory, Practice, Standardization and Real-World Lessons. ACM Asia Conference on Computer and Communications Security (ASIA CCS), 2022. <a href="https://doi.org/10.1145/3488932.3523256" target="_blank" rel="noopener noreferrer">doi:10.1145/3488932.3523256</a>. Reviews three decades of PAKE research since the 1992 Encrypted Key Exchange, with a taxonomy of protocols, a performance comparison and lessons from real deployments such as Wi-Fi; read it beside the lab’s taxonomy matrix.</li>
+      <li><strong>Origin of the augmented PAKE.</strong> S. M. Bellovin, M. Merritt. Augmented Encrypted Key Exchange: A Password-Based Protocol Secure Against Dictionary Attacks and Password File Compromise. ACM Conference on Computer and Communications Security (CCS), 1993. <a href="https://doi.org/10.1145/168588.168618" target="_blank" rel="noopener noreferrer">doi:10.1145/168588.168618</a>. Changes EKE so the host stores a one-way verifier instead of the password: whoever steals that file can pose as the host to the user and run dictionary attacks, but cannot log in as the user, the trade-off that the lab’s SRP server-breach panel shows.</li>
       <li><strong>SRP reference profile.</strong> D. Taylor, T. Wu, N. Mavrogiannopoulos, T. Perrin. Using the Secure Remote Password (SRP) Protocol for TLS Authentication. RFC 5054, 2007. <a href="https://doi.org/10.17487/RFC5054" target="_blank" rel="noopener noreferrer">doi:10.17487/RFC5054</a>. The published TLS-SRP profile for comparison with the lab’s separately identified stand-alone profile.</li>
       <li><strong>J-PAKE specification.</strong> F. Hao (ed.). J-PAKE: Password-Authenticated Key Exchange by Juggling. RFC 8236, 2017. <a href="https://doi.org/10.17487/RFC8236" target="_blank" rel="noopener noreferrer">doi:10.17487/RFC8236</a>. The published J-PAKE protocol specification, with its editor attribution.</li>
       <li><strong>Dragonfly specification.</strong> D. Harkins (ed.). Dragonfly Key Exchange. RFC 7664, 2015. <a href="https://doi.org/10.17487/RFC7664" target="_blank" rel="noopener noreferrer">doi:10.17487/RFC7664</a>. The published Dragonfly protocol reference, with its editor attribution.</li>
+      <li><strong>Dragonblood side-channel attack on Dragonfly.</strong> M. Vanhoef, E. Ronen. Dragonblood: Analyzing the Dragonfly Handshake of WPA3 and EAP-pwd. IEEE Symposium on Security and Privacy (S&amp;P), 2020. <a href="https://doi.org/10.1109/sp40000.2020.00031" target="_blank" rel="noopener noreferrer">doi:10.1109/sp40000.2020.00031</a>. Finds timing and other side-channel leaks in Dragonfly’s password encoding as used by WPA3 and EAP-pwd and measures what it costs to brute-force the password from them, the leak of the Dragonblood panel and the Challenge.</li>
+      <li><strong>Original OPAQUE paper.</strong> S. Jarecki, H. Krawczyk, J. Xu. OPAQUE: An Asymmetric PAKE Protocol Secure Against Pre-computation Attacks. Advances in Cryptology – EUROCRYPT 2018, 2018. <a href="https://doi.org/10.1007/978-3-319-78372-7_15" target="_blank" rel="noopener noreferrer">doi:10.1007/978-3-319-78372-7_15</a>. Introduces OPAQUE, an asymmetric PAKE built to resist pre-computation attacks, to set beside the per-user offline grind against a stolen SRP verifier in this lab; RFC 9807, the next entry, specifies it.</li>
       <li><strong>OPAQUE comparison.</strong> D. Bourdrez, H. Krawczyk, K. Lewi, C. A. Wood. The OPAQUE Augmented Password-Authenticated Key Exchange (aPAKE) Protocol. RFC 9807, 2025. <a href="https://doi.org/10.17487/RFC9807" target="_blank" rel="noopener noreferrer">doi:10.17487/RFC9807</a>. The protocol specification for the separate OPAQUE comparison entry.</li>
     </ul>
   </section>
 
 <!-- END GENERATED FURTHER READING -->
+<!-- BEGIN GENERATED RELATED DEMOS -->
+
+<nav class="related-demos" aria-labelledby="related-demos-title">
+    <h2 id="related-demos-title">Related demos</h2>
+    <ul role="list">
+      <li><a href="https://systemslibrarian.github.io/crypto-lab-opaque-gate/">OPAQUE Gate</a></li>
+      <li><a href="https://systemslibrarian.github.io/crypto-lab-spake-gate/">SPAKE Gate</a></li>
+      <li><a href="https://systemslibrarian.github.io/crypto-lab-diffie-hellman-mitm/">DH MITM</a></li>
+      <li><a href="https://systemslibrarian.github.io/crypto-lab-kerberos/">Kerberos v5</a></li>
+    </ul>
+  </nav>
+
+<!-- END GENERATED RELATED DEMOS -->
 
 <footer class="site-footer">
       <p class="site-footer__text">
