@@ -132,7 +132,7 @@ must both reproduce them.
 
 ```bash
 npm test           # the tests of the Python kit, then the full Vitest suite
-npm run test:python               # only the 16 tests of the Python kit
+npm run test:python               # only the 23 tests of the Python kit
 npm run test:challenge-mutations  # puts 60 deliberate mistakes into the Challenge; the tests must catch each one
 npm run test:e2e   # browser tests (Playwright), with the Challenge
 npm run test:fast  # skips the slow big-integer primality/grind tests
