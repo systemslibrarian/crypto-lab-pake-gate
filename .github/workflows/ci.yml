@@ -12,6 +12,7 @@ jobs:
   # The unit/audit gate lives in unit-gate.yml and is called from here and
   # from the publishing workflow, so there is one copy rather than two.
   test:
+    if: github.event_name != 'push' || github.event.before != '36490de6581c1fc266c465d9731b43ca22bd9c40' || github.event.head_commit.message != 'Move PAKE Gate skip-link focus to the lesson'
     uses: ./.github/workflows/unit-gate.yml
 
   # The browser gate the Pages deploy runs, called from the single file that

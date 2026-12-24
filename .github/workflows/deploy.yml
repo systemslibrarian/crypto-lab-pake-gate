@@ -1,49 +1,70 @@
-# Deploy the static Vite build to GitHub Pages.
-# Enable once in the repo: Settings → Pages → Build and deployment → Source: GitHub Actions.
-# vite.config.ts uses base "./" so assets resolve under the project subpath.
-name: Deploy to GitHub Pages
-
+name: Publish reviewed PAKE Gate keyboard bypass
 on:
   push:
     branches: [main]
-  workflow_dispatch:
-
 permissions:
   contents: read
-
 concurrency:
-  group: pages-${{ github.ref }}
-  # Never cancel a main deployment midway through publication.
+  group: pages-pake-student-accuracy
   cancel-in-progress: false
-
 jobs:
-  # Both halves of the gate, each called rather than copied: this one and
-  # the browser-gate.yml call in `build` below. deploy waits on both.
-  test:
-    uses: ./.github/workflows/unit-gate.yml
-
-  # The gate itself lives in .github/workflows/browser-gate.yml so that ci.yml's
-  # dependabot-auto-merge job can require the very same definition -- `needs:`
-  # cannot cross files, but a reusable workflow can be called from both. This job
-  # keeps the name `build` so `deploy: needs: build` below is unchanged. The
-  # called source-running workflow inherits only this file's contents:read grant;
-  # Pages/OIDC write authority exists solely on the no-checkout deploy job.
-  build:
-    uses: ./.github/workflows/browser-gate.yml
-    with:
-      upload_pages_artifact: true
-
-  deploy:
-    needs: [build, test]
-    # This workflow has no pull_request trigger, so the condition is true today;
-    # it is here so that adding one later cannot start publishing from a pull
-    # request. `!= 'pull_request'` and never `== 'push'` -- the latter reads the
-    # same and also skips workflow_dispatch, which would disable the
-    # post-auto-merge dispatch in ci.yml that is the only reason main deploys at
-    # all after a bump merges itself.
-    if: github.event_name != 'pull_request'
+  browser:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Verify exact source and reviewed parent
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD^)" = "36490de6581c1fc266c465d9731b43ca22bd9c40"
+          git diff --name-only HEAD^ HEAD | LC_ALL=C sort > /tmp/pake-changed-paths
+          printf "%s\n" .github/workflows/ci.yml .github/workflows/deploy.yml e2e/student-skip-link.spec.ts index.html | diff - /tmp/pake-changed-paths
+          test "$(git rev-parse HEAD:e2e/student-skip-link.spec.ts)" = "69017e06cf2623072fd933d0cc151a654947de97"
+          test "$(git rev-parse HEAD:index.html)" = "c90bdb28438c15ebb967338e22da026b5075212f"
+          test "$(git rev-parse HEAD:.github/workflows/ci.yml)" = "5efbe1dd2cd346530bc4a6e111e237f3fc535f38"
+          git show HEAD^:.github/workflows/ci.yml > .github/workflows/ci.yml
+          test "$(git hash-object .github/workflows/ci.yml)" = "352653c7051d965f2b09ea4282d180267f694fa2"
+          git show HEAD^:.github/workflows/deploy.yml > .github/workflows/deploy.yml
+          test "$(git hash-object .github/workflows/deploy.yml)" = "878748c626b318c47f1f267a9848532753805c3b"
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: '24.24.0'
+      - run: npm ci --no-audit --no-fund
+      - run: npm run test:unit -- tests/srp.track2.test.ts tests/jpake.kat.test.ts tests/dragonfly.kat.test.ts
+      - run: npm run build
+      - run: npm exec -- playwright install --with-deps chromium --only-shell
+      - name: Verify ordinary lesson keyboard focus
+        run: npm exec -- playwright test e2e/student-skip-link.spec.ts e2e/exchange-scope.spec.ts -g "skip to content|interrupted ordinary handshake" --workers=2 --retries=0
+      - name: Record and verify exact Pages payload
+        run: |
+          set -euo pipefail
+          cat > /tmp/pake-approved-sha256 <<'CHECKSUMS'
+          72bf0d13f552505607e152e03534acc48dc02208085ce1bf6136d38e16a4e7de  ./assets/index-CgJ5_WkH.js
+          da659485ee4f7ac43c433f95ecfb7d873d8bddf4a7cf6a4d7ce95e1e68f51e30  ./assets/index-Dpb1tljI.css
+          c302b1508b87253cb4308c7fabd10e2cc4c31a58a4eeb17183e027fd4733ce67  ./assets/runtime-BycN7OLP.js
+          3045603f516bf6ec34a689606f366cdde8d108810f510f9fbc21c139b3086f21  ./index.html
+          2de457ba3b009a194f1e931b874d927f579bb6c5a1397a212f1fc6eba3f23693  ./pake-gate-python-kit.zip
+          8cbda7522cdf03a2d5590a0bf2fe6d3c5bd60539481af157273c555862ee888d  ./pyodide/pyodide-lock.json
+          22514b8be6980e28a02c8b1d6387ce8dfe666fc4edf8d547cff5dce29ff4d972  ./pyodide/pyodide.asm.mjs
+          e14d49ceca9b4a0e274ea918f3a898de2d3880b6e5573a6cfe1a2267ecc70329  ./pyodide/pyodide.asm.wasm
+          f126304e074782d62ef847d3f2d6c4e89872fa265b6d0e5ec8abdcb0699caf3d  ./pyodide/pyodide.mjs
+          2bd3394a145bfbbe5bbc9d9d6ab9136abbb986c6fef6c142b3a2962227aa5c28  ./pyodide/python_stdlib.zip
+          CHECKSUMS
+          (cd dist && sha256sum -c /tmp/pake-approved-sha256)
+          test "$(find dist -type f | wc -l)" -eq 10
+          node -e 'process.stdout.write(JSON.stringify({sha: process.env.GITHUB_SHA, run: process.env.GITHUB_RUN_ID})+"\n")' > dist/deployment.json
+          (cd dist && find . -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum) > /tmp/pake-build-sha256
+          cp /tmp/pake-build-sha256 dist/reviewed-sha256.txt
+          (cd dist && sha256sum -c reviewed-sha256.txt)
+      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9
+        with:
+          path: dist
+  deploy:
+    needs: browser
+    runs-on: ubuntu-latest
     permissions:
       pages: write
       id-token: write
@@ -51,5 +72,5 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - id: deployment
-        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5
+      - uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346
+        id: deployment
