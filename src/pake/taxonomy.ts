@@ -44,7 +44,7 @@ export const TAXONOMY: TaxonomyRow[] = [
       "RFC 5054 (Informational) — its k = H(N | PAD(g)) is the SRP-6a arithmetic this lab runs; RFC 2945 (Proposed Standard) is the earlier SRP-3 with SHA_Interleave",
     profile:
       "This panel runs the PAKE-Gate Track-2 profile: RFC 5054 arithmetic (vector-tested), with a custom 4096-bit/SHA-256 construction for K, M1 and M2 — not an RFC-specified K/M1/M2.",
-    deployment: "iCloud Keychain; a former TLS-SRP ciphersuite",
+    deployment: "iCloud Keychain escrow recovery (SRP); TLS-SRP cipher suites (RFC 5054)",
     reachFor:
       "an augmented PAKE with wide deployment history where the server must not hold the password.",
     notes:
@@ -62,7 +62,7 @@ export const TAXONOMY: TaxonomyRow[] = [
     standardization: "RFC 8236 (Informational), Schnorr NIZK per RFC 8235; ISO/IEC 11770-4",
     profile:
       "This panel runs a PAKE-Gate profile: RFC 8236 algebra with a pinned 3072-bit MODP group, password-to-scalar mapping, HKDF and confirmation encoding. For browser performance, live ephemeral exponents and Schnorr nonces use a uniform 384-bit window rather than RFC 8236's full subgroup intervals; deterministic local KATs validate the arithmetic, not that live sampling distribution.",
-    deployment: "Thread (IoT) commissioning; Pale Moon Sync; Firefox Sync 1.1 (retired 2015)",
+    deployment: "Thread commissioning (EC J-PAKE over P-256); Pale Moon Sync; Firefox Sync 1.1 (retired 2015). This lab uses a 3072-bit finite-field group.",
     reachFor:
       "a symmetric/balanced setting (two peers, same secret) with no asymmetric verifier database.",
     notes:

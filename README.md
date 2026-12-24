@@ -174,6 +174,10 @@ below 640px.
 *Part of the Crypto Lab suite. This build produces the demo logic, UI, and content; a separate
 standardization pass owns the shared header and footer.*
 
+## Deployment examples
+
+Apple documents [SRP in iCloud Keychain escrow recovery](https://support.apple.com/en-ae/guide/security/sec3e341e75d/web) to verify the iCloud security code. [RFC 5054](https://www.rfc-editor.org/rfc/rfc5054.html#appendix-A) lists the TLS-SRP cipher suites. The [Thread commissioning white paper, p. 10](https://www.threadgroup.org/Portals/0/documents/support/CommissioningWhitePaper_658_2.pdf#page=10) specifies EC J-PAKE over P-256. The J-PAKE panel here uses a 3072-bit finite-field group.
+
 ## Further reading
 
 <!-- BEGIN GENERATED FURTHER READING -->

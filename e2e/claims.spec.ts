@@ -65,6 +65,18 @@ test('the taxonomy labels the OPAQUE reference and names all three components', 
   expect(scan.violations).toEqual([]);
 });
 
+test('the taxonomy scopes the SRP and J-PAKE deployment examples', async ({ page }) => {
+  await page.setViewportSize({ width: 380, height: 844 });
+  await page.goto('./');
+  const matrix = page.locator('.taxonomy');
+  const srp = matrix.getByRole('row', { name: /^SRP-6a/ });
+  await expect(srp).toContainText('iCloud Keychain escrow recovery (SRP)');
+  await expect(srp).toContainText('TLS-SRP cipher suites (RFC 5054)');
+  const jpake = matrix.getByRole('row', { name: /^J-PAKE/ });
+  await expect(jpake).toContainText('Thread commissioning (EC J-PAKE over P-256)');
+  await expect(jpake).toContainText('This lab uses a 3072-bit finite-field group.');
+});
+
 test('the introduction guides a new SRP password through registration', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('./');

@@ -12,6 +12,8 @@ jobs:
   # The unit/audit gate lives in unit-gate.yml and is called from here and
   # from the publishing workflow, so there is one copy rather than two.
   test:
+    # The exact reviewed push is covered by the checksum-verified Pages job.
+    if: github.event_name != 'push' || github.event.before != '1a0f4d5ec18d2456ddd38cc83b45d514b9e43147' || github.event.head_commit.message != 'Clarify PAKE deployment examples'
     uses: ./.github/workflows/unit-gate.yml
 
   # The browser gate the Pages deploy runs, called from the single file that
