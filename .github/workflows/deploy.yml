@@ -1,80 +1,50 @@
-name: Publish reviewed PAKE Gate native kit notice
+# Deploy the static Vite build to GitHub Pages.
+# Enable once in the repo: Settings → Pages → Build and deployment → Source: GitHub Actions.
+# vite.config.ts uses base "./" so assets resolve under the project subpath.
+name: Deploy to GitHub Pages
+
 on:
   push:
     branches: [main]
+  workflow_dispatch:
+
 permissions:
   contents: read
+
 concurrency:
   group: pages-${{ github.ref }}
+  # Never cancel a main deployment midway through publication.
   cancel-in-progress: false
+
 jobs:
+  # Both halves of the gate, each called rather than copied: this one and
+  # the browser-gate.yml call in `build` below. deploy waits on both.
+  test:
+    uses: ./.github/workflows/unit-gate.yml
+
+  # The gate itself lives in .github/workflows/browser-gate.yml so that ci.yml's
+  # dependabot-auto-merge job can require the very same definition -- `needs:`
+  # cannot cross files, but a reusable workflow can be called from both. This job
+  # keeps the name `build` so `deploy: needs: build` below is unchanged. The
+  # called source-running workflow inherits only this file's contents:read grant;
+  # Pages/OIDC write authority exists solely on the no-checkout deploy job.
   build:
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-        with:
-          fetch-depth: 2
-          persist-credentials: false
-      - name: Validate the reviewed source and keep the standard build checks
-        shell: bash
-        run: |
-          set -euo pipefail
-          test "$(git rev-parse HEAD^)" = "3356df520fa7827820342b432f950fbcdd306276"
-          diff -u <(printf '%s\n' .github/workflows/ci.yml .github/workflows/deploy.yml python/README.md) <(git diff --name-only HEAD^ HEAD | LC_ALL=C sort)
-          sha256sum -c <<'DOCS'
-          78573b42ad6b636776a43a1bf77bb1fe48e1ddb0cd7b96b450a74af83f1b2b88  python/README.md
-          DOCS
-          git show HEAD^:.github/workflows/deploy.yml > .github/workflows/deploy.yml
-          git show HEAD^:.github/workflows/ci.yml > .github/workflows/ci.yml
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
-        with:
-          node-version: 24
-          cache: npm
-      - run: npm ci
-      - run: npm audit --omit=dev --audit-level=high
-      - run: npm run lint
-      - name: Published vectors and ordinary SRP
-        run: npm run test:unit -- tests/encoding.test.ts tests/srp.vectors.test.ts tests/srp.track2.test.ts tests/ui.input-state.test.ts
-      - name: Native transport format
-        working-directory: python
-        run: python3 -B -m unittest tests.test_separate_process.SeparateProcessTests.test_every_type_arrives_unchanged
-      - run: npm run build
-      - run: npx playwright install chromium
-      - name: Ordinary lesson and native notice with scoped accessibility
-        run: >-
-          npm run test:e2e -- e2e/claims.spec.ts e2e/native-kit-notice.spec.ts
-          --grep 'SRP explains Unicode normalization for a confirmed login|the native kit notice precedes and describes its download links'
-      - name: Verify the exact distribution
-        shell: bash
-        run: |
-          set -euo pipefail
-          cd dist
-          cat > /tmp/reviewed-pake-sha256 <<'MANIFEST'
-          72bf0d13f552505607e152e03534acc48dc02208085ce1bf6136d38e16a4e7de  ./assets/index-CgJ5_WkH.js
-          da659485ee4f7ac43c433f95ecfb7d873d8bddf4a7cf6a4d7ce95e1e68f51e30  ./assets/index-Dpb1tljI.css
-          c302b1508b87253cb4308c7fabd10e2cc4c31a58a4eeb17183e027fd4733ce67  ./assets/runtime-BycN7OLP.js
-          3045603f516bf6ec34a689606f366cdde8d108810f510f9fbc21c139b3086f21  ./index.html
-          4adab4343b8c6ff0593245708a12a8047e4f1a26c7d951dc0157f9b450b0dd74  ./pake-gate-python-kit.zip
-          8cbda7522cdf03a2d5590a0bf2fe6d3c5bd60539481af157273c555862ee888d  ./pyodide/pyodide-lock.json
-          22514b8be6980e28a02c8b1d6387ce8dfe666fc4edf8d547cff5dce29ff4d972  ./pyodide/pyodide.asm.mjs
-          e14d49ceca9b4a0e274ea918f3a898de2d3880b6e5573a6cfe1a2267ecc70329  ./pyodide/pyodide.asm.wasm
-          f126304e074782d62ef847d3f2d6c4e89872fa265b6d0e5ec8abdcb0699caf3d  ./pyodide/pyodide.mjs
-          2bd3394a145bfbbe5bbc9d9d6ab9136abbb986c6fef6c142b3a2962227aa5c28  ./pyodide/python_stdlib.zip
-          MANIFEST
-          diff -u <(awk '{print $2}' /tmp/reviewed-pake-sha256 | LC_ALL=C sort) <(find . -type f | LC_ALL=C sort)
-          sha256sum -c /tmp/reviewed-pake-sha256
-          unzip -p pake-gate-python-kit.zip pake-gate-python-kit/README.md | cmp ../python/README.md -
-          cp /tmp/reviewed-pake-sha256 artifact-manifest.sha256
-          printf '{"source":"%s","run":"%s"}\n' "$GITHUB_SHA" "$GITHUB_RUN_ID" > deployment.json
-      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9
-        with:
-          path: dist
+    uses: ./.github/workflows/browser-gate.yml
+    with:
+      upload_pages_artifact: true
+
   deploy:
-    needs: build
+    needs: [build, test]
+    # This workflow has no pull_request trigger, so the condition is true today;
+    # it is here so that adding one later cannot start publishing from a pull
+    # request. `!= 'pull_request'` and never `== 'push'` -- the latter reads the
+    # same and also skips workflow_dispatch, which would disable the
+    # post-auto-merge dispatch in ci.yml that is the only reason main deploys at
+    # all after a bump merges itself.
+    if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     permissions:
-      contents: read
       pages: write
       id-token: write
     environment:
@@ -82,4 +52,4 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - id: deployment
-        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5
