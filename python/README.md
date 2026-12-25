@@ -85,8 +85,12 @@ to estimate the count from the response time.
 - `tests/` and `fixtures/`: checks for the kit itself. Run them with
   `python3 -m unittest discover -s tests`.
 
-As on the page, your program runs in its own Python process and gets only the methods of the oracle.
-The secret values stay in the other process. Your program may use 4 seconds for each game. An error, a
-broken rule or more time than that ends the whole run, and the stopped game is not a win and not a loss.
+Your program runs in a separate Python process. The game keeps its secret values in the runner and
+exposes the oracle methods through the game interface. That process boundary is a classroom control.
+The kit itself runs offline. The file you select still has your local account’s file and network
+permissions. Run only your own or trusted Python files.
 
-The code is for this game only. It is not safe for real passwords. The kit never uses a network.
+Your program may use 4 seconds for each game. An error, a broken rule or more time than that ends the
+whole run. Stopped games are excluded from the win and loss counts.
+
+Use this code only with classroom passwords.
