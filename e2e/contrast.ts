@@ -110,9 +110,8 @@ export interface ContrastFailure {
  * caught mid-flight.
  *
  * The parameter is kept because the narrowed form is what makes a short-lived
- * state measurable at all: a class that lives 900ms — which is exactly how long
- * `dom.ts` leaves a copy button reading "copied" — is shorter than a full axe
- * pass, so a whole-page scan would catch it only sometimes, and a
+ * state measurable at all: a class that lives for 900ms is shorter than a full
+ * axe pass, so a whole-page scan would catch it only sometimes, and a
  * sometimes-measured assertion is worse than none.
  */
 export async function auditContrast(page: Page, within = 'body *'): Promise<ContrastFailure[]> {

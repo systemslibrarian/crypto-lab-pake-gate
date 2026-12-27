@@ -37,7 +37,8 @@ Each message that crosses **animates lifting out of the sender's box and settlin
 Wire while the secret rows stay put and pulse their lock**, and carries a one-sentence
 plain-language caption. In SRP, the client sends the public value `A = g^a mod N`,
 which the server uses to compute its premaster secret. The exponent `a` stays with the
-client. Pressing **Go deeper** reveals the full notation, in-context glossary tooltips
+client. The hex copy controls report whether copying succeeded and keep the bytes available
+if the clipboard is unavailable. Pressing **Go deeper** reveals the full notation, in-context glossary tooltips
 (scalar, verifier `v`, premaster `S`, Schnorr NIZK, salt…), the tamper / observer / breach
 panels, and the other three protocols. Nothing is dumbed down — the clarity is layered on
 top of the same profile-explicit, test-verified crypto.

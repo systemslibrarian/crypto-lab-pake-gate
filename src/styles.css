@@ -358,7 +358,8 @@ body {
 
 /* --- hex boxes --- */
 .hexbox {
-  display: flex;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
   align-items: stretch;
   gap: 0;
   border: 1px solid var(--line);
@@ -368,7 +369,6 @@ body {
 }
 .hexbox--hot { border-color: var(--accent-strong); box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 25%, transparent); }
 .hexbox__value {
-  flex: 1 1 auto;
   overflow-x: auto;
   white-space: nowrap;
   padding: 0.35rem 0.5rem;
@@ -383,7 +383,6 @@ body {
    .hexbox); the top/right/bottom segments sit under the box's own rounded
    clip, so what changes visually is that the divider becomes legible. */
 .hexbox__copy {
-  flex: 0 0 auto;
   border: 1px solid var(--control-line);
   border-radius: 0 6px 6px 0;
   background: var(--panel-2);
@@ -397,6 +396,12 @@ body {
   min-width: 44px;
 }
 .hexbox__copy:hover { color: var(--accent-strong); }
+.hexbox__status {
+  grid-column: 1 / -1;
+  color: var(--ink-soft);
+  font-size: 0.78rem;
+}
+.hexbox__status:not(:empty) { padding: 0.3rem 0.5rem; }
 
 /* --- wire panel --- */
 .wire__empty { color: var(--ink-faint); font-style: italic; }

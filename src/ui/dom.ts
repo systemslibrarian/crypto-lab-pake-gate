@@ -38,6 +38,8 @@ export function clear(node: Element): void {
   while (node.firstChild) node.removeChild(node.firstChild);
 }
 
+let clipboardWritePending = false;
+
 /** A horizontally-scrollable hex box with a copy button. Never wraps. */
 export function hexBox(value: string, opts?: { highlight?: boolean; label?: string }): HTMLElement {
   const box = el("div", { class: "hexbox" + (opts?.highlight ? " hexbox--hot" : "") });
@@ -60,15 +62,23 @@ export function hexBox(value: string, opts?: { highlight?: boolean; label?: stri
     },
     ["copy"],
   );
-  copy.addEventListener("click", () => {
-    void copyText(value).then((ok) => {
-      copy.textContent = ok ? "copied" : "failed";
-      window.setTimeout(() => {
-        copy.textContent = "copy";
-      }, 900);
-    });
+  const status = el("span", { class: "hexbox__status", role: "status" });
+  copy.addEventListener("click", async () => {
+    if (clipboardWritePending) {
+      status.textContent = "A copy is already in progress. Try again when it finishes.";
+      return;
+    }
+    clipboardWritePending = true;
+    status.textContent = "Copying to clipboard.";
+    try {
+      const ok = await copyText(value);
+      if (!copy.isConnected) return;
+      status.textContent = ok ? "Copied to clipboard." : "Clipboard copy failed. Try again.";
+    } finally {
+      clipboardWritePending = false;
+    }
   });
-  box.append(code, copy);
+  box.append(code, copy, status);
   return box;
 }
 
@@ -81,18 +91,21 @@ async function copyText(value: string): Promise<boolean> {
   } catch {
     /* fall through to legacy path */
   }
+  const previousFocus = document.activeElement;
+  const ta = document.createElement("textarea");
+  ta.value = value;
+  ta.style.position = "fixed";
+  ta.style.opacity = "0";
+  document.body.append(ta);
   try {
-    const ta = document.createElement("textarea");
-    ta.value = value;
-    ta.style.position = "fixed";
-    ta.style.opacity = "0";
-    document.body.append(ta);
     ta.select();
-    const ok = document.execCommand("copy");
-    ta.remove();
-    return ok;
+    return document.execCommand("copy");
   } catch {
     return false;
+  } finally {
+    const restoreFocus = document.activeElement === ta;
+    ta.remove();
+    if (restoreFocus && previousFocus instanceof HTMLElement) previousFocus.focus();
   }
 }
 
