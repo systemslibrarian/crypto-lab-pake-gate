@@ -7,6 +7,9 @@ import { mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
+// Colour codes from the test runner split words like `Error:`; strip them before matching.
+const ANSI_COLOUR = new RegExp(`${String.fromCharCode(27)}\\[[0-9;]*m`, 'g');
+
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 process.chdir(root);
 
@@ -188,7 +191,7 @@ for (const [name, file, before, after, owner] of cases) {
     if (mutant === baseline) throw new Error(`${name}: production artifact did not move`);
 
     const result = run(owner);
-    const output = result.stdout + result.stderr;
+    const output = (result.stdout + result.stderr).replace(ANSI_COLOUR, '');
     writeFileSync(`mutation-logs/${name.replaceAll(" ", "-")}.log`, output);
     if (
       result.status === 0 ||
